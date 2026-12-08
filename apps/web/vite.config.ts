@@ -19,8 +19,10 @@ const config = defineConfig({
     babel({ presets: [reactCompilerPreset()] }),
   ]),
   test: {
+    environment: "jsdom",
     coverage: {
       include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/routeTree.gen.ts"],
     },
   },
 });
