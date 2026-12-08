@@ -50,6 +50,7 @@ export const listForDate = query({
       .query("prescribedWorkout")
       .withIndex("by_athlete_and_date", (q) =>
         q.eq("athleteId", userId).eq("dateUtc", args.dateUtc),
-      );
+      )
+      .collect();
   },
 });
