@@ -1,6 +1,6 @@
 import { authStateFnImpl } from "./auth.functions";
 import { describe, it, expect, vitest } from "vitest";
-import { clerkClient, auth } from "@clerk/tanstack-react-start/server";
+import { auth } from "@clerk/tanstack-react-start/server";
 
 const clerkClientReturn = {
   users: {
