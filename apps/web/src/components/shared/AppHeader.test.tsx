@@ -34,16 +34,22 @@ vi.mock("@clerk/tanstack-react-start", () => ({
     const state = useSyncExternalStore(auth.subscribe, () => auth.state);
     return state === when ? children : null;
   },
-  SignInButton: vi.fn(({ children, forceRedirectUrl: _, ...props }: AuthButtonProps) => (
-    <button type="button" {...props}>
-      {children ?? "Sign in"}
-    </button>
-  )),
-  SignUpButton: vi.fn(({ children, forceRedirectUrl: _, ...props }: AuthButtonProps) => (
-    <button type="button" {...props}>
-      {children ?? "Sign up"}
-    </button>
-  )),
+  SignInButton: vi.fn(({ children, forceRedirectUrl, ...props }: AuthButtonProps) => {
+    void forceRedirectUrl;
+    return (
+      <button type="button" {...props}>
+        {children ?? "Sign in"}
+      </button>
+    );
+  }),
+  SignUpButton: vi.fn(({ children, forceRedirectUrl, ...props }: AuthButtonProps) => {
+    void forceRedirectUrl;
+    return (
+      <button type="button" {...props}>
+        {children ?? "Sign up"}
+      </button>
+    );
+  }),
   UserButton: vi.fn(() => <button type="button" aria-label="User menu" />),
 }));
 
