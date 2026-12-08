@@ -3,6 +3,7 @@ import { authStateFn } from "@/integrations/clerk/auth.functions";
 import { createFileRoute } from "@tanstack/react-router";
 import { api } from "@praxis/api";
 import { convexQuery } from "@convex-dev/react-query";
+import { useUser } from "@clerk/tanstack-react-start";
 
 const DAY_MS = 1000 * 60 * 60 * 24;
 
