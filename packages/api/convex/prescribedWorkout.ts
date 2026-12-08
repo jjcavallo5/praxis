@@ -41,3 +41,15 @@ export const prescribedWorkout = defineTable({
   timeOfDay,
   workoutBlocks: v.array(v.union(v.id("timeBasedWorkoutBlock"), v.id("distanceBasedWorkoutBlock"))),
 }).index("by_athlete_and_date", ["athleteId", "dateUtc"]);
+
+export const listForDate = query({
+  args: { dateUtc: v.number() },
+  handler: async (ctx, args) => {
+    const userId = await getUserId(ctx);
+    return ctx.db
+      .query("prescribedWorkout")
+      .withIndex("by_athlete_and_date", (q) =>
+        q.eq("athleteId", userId).eq("dateUtc", args.dateUtc),
+      );
+  },
+});

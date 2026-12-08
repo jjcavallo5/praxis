@@ -8,7 +8,9 @@
  * @module
  */
 
+import type * as prescribedWorkout from "../prescribedWorkout.js";
 import type * as users from "../users.js";
+import type * as utils from "../utils.js";
 
 import type {
   ApiFromModules,
@@ -17,7 +19,9 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  prescribedWorkout: typeof prescribedWorkout;
   users: typeof users;
+  utils: typeof utils;
 }>;
 
 /**
