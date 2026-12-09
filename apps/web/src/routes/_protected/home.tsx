@@ -3,6 +3,7 @@ import { authStateFn } from "@/integrations/clerk/auth.functions";
 import { createFileRoute } from "@tanstack/react-router";
 import { api } from "@praxis/api";
 import { convexQuery, convexAction } from "@convex-dev/react-query";
+import { Button } from "@/components/ui/button";
 
 const DAY_MS = 1000 * 60 * 60 * 24;
 
@@ -20,13 +21,20 @@ export const Route = createFileRoute("/_protected/home")({
       ),
     ),
     stravaProfile: await context.queryClient.query(convexAction(api.strava.profile.get)),
+    activities: await context.queryClient.query(
+      convexAction(api.strava.activities.list, {
+        before_s: Date.now() / 1000,
+        after_s: Date.now() / 1000 - 60 * 60 * 24 * 7,
+        page: 1,
+      }),
+    ),
   }),
   component: RouteComponent,
 });
 
 function RouteComponent() {
   const context = Route.useRouteContext();
-  const { stravaProfile } = Route.useLoaderData();
+  const { stravaProfile, activities } = Route.useLoaderData();
 
   return (
     <main className="flex flex-col w-full min-h-screen items-center">
@@ -34,6 +42,7 @@ function RouteComponent() {
       <div className="flex flex-col w-full max-w-[1000px] py-8 mb-6">
         <h1 className="text-xl font-bold italic">Welcome, {context.firstName ?? "to Praxis"}</h1>
         <img src={stravaProfile.profile} className="h-16 w-16" />
+        <p>{activities.length} activities in the past 7 days</p>
         <h2 className="mb-2">Your Training</h2>
         <div className="grid grid-cols-7">
           {getDays().map((dateUtc) => (
