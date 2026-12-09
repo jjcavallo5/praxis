@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { api } from "@praxis/api";
 import { convexQuery } from "@convex-dev/react-query";
 import { useUser } from "@clerk/tanstack-react-start";
+import { getStravaProfileServerFn } from "@/integrations/strava/strava-api";
 
 const DAY_MS = 1000 * 60 * 60 * 24;
 
@@ -14,24 +15,27 @@ const getDays = () => {
 
 export const Route = createFileRoute("/_protected/home")({
   beforeLoad: () => authStateFn(),
-  loader: ({ context }) =>
-    Promise.all(
+  loader: async ({ context }) => ({
+    weeksWorkouts: await Promise.all(
       getDays().map((dateUtc) =>
         context.queryClient.query(convexQuery(api.prescribedWorkout.listForDate, { dateUtc })),
       ),
     ),
+    stravaProfile: await getStravaProfileServerFn(),
+  }),
   component: RouteComponent,
 });
 
 function RouteComponent() {
   const context = Route.useRouteContext();
-  const weeksWorkouts = Route.useLoaderData();
+  const { stravaProfile } = Route.useLoaderData();
 
   return (
     <main className="flex flex-col w-full min-h-screen items-center">
       <AppHeader />
       <div className="flex flex-col w-full max-w-[1000px] py-8 mb-6">
         <h1 className="text-xl font-bold italic">Welcome, {context.firstName ?? "to Praxis"}</h1>
+        <img src={stravaProfile.profile} className="h-16 w-16" />
         <h2 className="mb-2">Your Training</h2>
         <div className="grid grid-cols-7">
           {getDays().map((dateUtc) => (
