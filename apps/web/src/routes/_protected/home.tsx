@@ -2,7 +2,7 @@ import AppHeader from "@/components/shared/AppHeader";
 import { authStateFn } from "@/integrations/clerk/auth.functions";
 import { createFileRoute } from "@tanstack/react-router";
 import { api } from "@praxis/api";
-import { convexQuery } from "@convex-dev/react-query";
+import { convexQuery, convexAction } from "@convex-dev/react-query";
 
 const DAY_MS = 1000 * 60 * 60 * 24;
 
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/_protected/home")({
         context.queryClient.query(convexQuery(api.prescribedWorkout.listForDate, { dateUtc })),
       ),
     ),
-    stravaProfile: await context.convexClient.action(api.strava.profile.get),
+    stravaProfile: await context.queryClient.query(convexAction(api.strava.profile.get)),
   }),
   component: RouteComponent,
 });
