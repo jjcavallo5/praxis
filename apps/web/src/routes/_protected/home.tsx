@@ -11,6 +11,7 @@ import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { useMutation } from "convex/react";
 import { getWeek } from "@/lib/utils";
+import TrainingWeek from "@/components/routes/_protected/home/TrainingWeek";
 
 export const Route = createFileRoute("/_protected/home")({
   beforeLoad: () => authStateFn(),
@@ -49,14 +50,7 @@ function RouteComponent() {
           Add Workout
         </Button>
         <p>{activities.length} activities in the past 7 days</p>
-        <h2 className="mb-2">Your Training</h2>
-        <div className="grid grid-cols-7">
-          {getWeek(new Date()).map((dateUtc) => (
-            <Suspense fallback={<DayWithWorkoutSkeleton dateUtc={dateUtc} />}>
-              <DayWithWorkout dateUtc={dateUtc} />
-            </Suspense>
-          ))}
-        </div>
+        <TrainingWeek />
       </div>
     </main>
   );
