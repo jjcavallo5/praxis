@@ -2,6 +2,8 @@ import type { ClassValue } from "clsx";
 import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 
+const DAY_MS = 1000 * 60 * 60 * 24;
+
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
@@ -19,6 +21,12 @@ export const secondsToHMS = (seconds: number): string => {
 
 export const utcDate = (date: Date) => {
   return new Date(date).setUTCHours(0, 0, 0, 0);
+};
+
+export const getWeek = (base: Date) => {
+  const dayIdx = base.getDay();
+  const weekStart = base.setUTCHours(0, 0, 0, 0) - DAY_MS * dayIdx;
+  return [0, 1, 2, 3, 4, 5, 6].map((day) => weekStart + DAY_MS * day);
 };
 
 export const toTitleCase = (str: string): string => {
