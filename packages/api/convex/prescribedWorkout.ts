@@ -1,6 +1,6 @@
 import { defineTable } from "convex/server";
 import { v } from "convex/values";
-import { query } from "./_generated/server";
+import { mutation, query } from "./_generated/server";
 import { getUserId } from "./utils";
 
 const effortLevel = v.union(
@@ -24,13 +24,13 @@ const optionalWorkoutFields = {
 };
 
 export const timeBasedWorkoutBlock = defineTable({
-  distanceMiles: v.number().optional(),
+  distanceMeters: v.number().optional(),
   timeSeconds: v.number(),
   ...optionalWorkoutFields,
 });
 
 export const distanceBasedWorkoutBlock = defineTable({
-  distanceMiles: v.number(),
+  distanceMeters: v.number(),
   timeSeconds: v.number().optional(),
   ...optionalWorkoutFields,
 });
@@ -38,19 +38,44 @@ export const distanceBasedWorkoutBlock = defineTable({
 export const prescribedWorkout = defineTable({
   athleteId: v.string(),
   dateUtc: v.number(),
-  timeOfDay,
+  timeOfDay: timeOfDay.optional(),
+  totalDistanceMeters: v.number().optional(),
+  totalTimeSeconds: v.number().optional(),
   workoutBlocks: v.array(v.union(v.id("timeBasedWorkoutBlock"), v.id("distanceBasedWorkoutBlock"))),
 }).index("by_athlete_and_date", ["athleteId", "dateUtc"]);
+
+export const createDefault = mutation({
+  args: { dateUtc: v.number() },
+  handler: async (ctx, args) => {
+    const userId = await getUserId(ctx);
+    return ctx.db.insert("prescribedWorkout", {
+      athleteId: userId,
+      timeOfDay: "morning",
+      dateUtc: args.dateUtc,
+      totalDistanceMeters: 0,
+      workoutBlocks: [],
+    });
+  },
+});
 
 export const listForDate = query({
   args: { dateUtc: v.number() },
   handler: async (ctx, args) => {
     const userId = await getUserId(ctx);
-    return ctx.db
+    const workouts = await ctx.db
       .query("prescribedWorkout")
       .withIndex("by_athlete_and_date", (q) =>
         q.eq("athleteId", userId).eq("dateUtc", args.dateUtc),
       )
       .collect();
+
+    return Promise.all(
+      workouts.map(async (workout) => ({
+        ...workout,
+        workoutBlocks: await Promise.all(
+          workout.workoutBlocks.map((blockId) => ctx.db.get(blockId)),
+        ),
+      })),
+    );
   },
 });
