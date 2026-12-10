@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProtectedRouteRouteImport } from './routes/_protected/route'
 import { Route as ProtectedHomeRouteImport } from './routes/_protected/home'
+import { Route as ProtectedWorkoutsCreateRouteImport } from './routes/_protected/workouts/create'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -27,27 +28,40 @@ const ProtectedHomeRoute = ProtectedHomeRouteImport.update({
   path: '/home',
   getParentRoute: () => ProtectedRouteRoute,
 } as any)
+const ProtectedWorkoutsCreateRoute = ProtectedWorkoutsCreateRouteImport.update({
+  id: '/workouts/create',
+  path: '/workouts/create',
+  getParentRoute: () => ProtectedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/home': typeof ProtectedHomeRoute
+  '/workouts/create': typeof ProtectedWorkoutsCreateRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/home': typeof ProtectedHomeRoute
+  '/workouts/create': typeof ProtectedWorkoutsCreateRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_protected': typeof ProtectedRouteRouteWithChildren
   '/_protected/home': typeof ProtectedHomeRoute
+  '/_protected/workouts/create': typeof ProtectedWorkoutsCreateRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/home'
+  fullPaths: '/' | '/home' | '/workouts/create'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/home'
-  id: '__root__' | '/' | '/_protected' | '/_protected/home'
+  to: '/' | '/home' | '/workouts/create'
+  id:
+    | '__root__'
+    | '/'
+    | '/_protected'
+    | '/_protected/home'
+    | '/_protected/workouts/create'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -78,15 +92,24 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedHomeRouteImport
       parentRoute: typeof ProtectedRouteRoute
     }
+    '/_protected/workouts/create': {
+      id: '/_protected/workouts/create'
+      path: '/workouts/create'
+      fullPath: '/workouts/create'
+      preLoaderRoute: typeof ProtectedWorkoutsCreateRouteImport
+      parentRoute: typeof ProtectedRouteRoute
+    }
   }
 }
 
 interface ProtectedRouteRouteChildren {
   ProtectedHomeRoute: typeof ProtectedHomeRoute
+  ProtectedWorkoutsCreateRoute: typeof ProtectedWorkoutsCreateRoute
 }
 
 const ProtectedRouteRouteChildren: ProtectedRouteRouteChildren = {
   ProtectedHomeRoute: ProtectedHomeRoute,
+  ProtectedWorkoutsCreateRoute: ProtectedWorkoutsCreateRoute,
 }
 
 const ProtectedRouteRouteWithChildren = ProtectedRouteRoute._addFileChildren(
