@@ -1,5 +1,5 @@
 import { defineTable } from "convex/server";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { getUserId } from "./utils";
 
@@ -64,6 +64,21 @@ export const create = mutation({
       workoutBlocks: [],
       notes: args.notes ?? "",
     });
+  },
+});
+
+export const get = query({
+  args: { workoutId: v.id("prescribedWorkout") },
+  handler: async (ctx, args) => {
+    const userId = await getUserId(ctx);
+    const workout = await ctx.db.get(args.workoutId);
+    if (!workout)
+      throw new ConvexError({ message: `Failed to find workout with id ${args.workoutId}` });
+
+    if (workout.athleteId !== userId)
+      throw new ConvexError({ message: "You are not authorized to view this workout" });
+
+    return workout;
   },
 });
 
