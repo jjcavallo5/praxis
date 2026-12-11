@@ -3,6 +3,7 @@ import { convexQuery } from "@convex-dev/react-query";
 import { api } from "@praxis/api";
 import type { PropsWithChildren } from "react";
 import { metersToMiles, secondsToHMS, toTitleCase } from "@/lib/utils";
+import { useRouter } from "@tanstack/react-router";
 
 type DayWithWorkoutProps = {
   dateUtc: number;
@@ -27,6 +28,7 @@ export const DayWithWorkout = ({ dateUtc }: DayWithWorkoutProps) => {
   const { data: workouts } = useSuspenseQuery(
     convexQuery(api.prescribedWorkout.listForDate, { dateUtc }),
   );
+  const router = useRouter();
 
   const getDisplay = (workout: (typeof workouts)[number]) => {
     if (workout.totalDistanceMeters !== undefined)
@@ -38,7 +40,15 @@ export const DayWithWorkout = ({ dateUtc }: DayWithWorkoutProps) => {
   return (
     <DayWithWorkoutSkeleton dateUtc={dateUtc}>
       {workouts.map((workout) => (
-        <p className="text-center mb-1">{getDisplay(workout)}</p>
+        <button
+          key={workout._id}
+          className="hover:bg-muted cursor-pointer rounded py-1 px-2"
+          onClick={() =>
+            router.navigate({ to: "/workouts/$workoutId", params: { workoutId: workout._id } })
+          }
+        >
+          <p className="text-center mb-1">{getDisplay(workout)}</p>
+        </button>
       ))}
     </DayWithWorkoutSkeleton>
   );
