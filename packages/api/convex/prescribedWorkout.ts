@@ -42,18 +42,27 @@ export const prescribedWorkout = defineTable({
   totalDistanceMeters: v.number().optional(),
   totalTimeSeconds: v.number().optional(),
   workoutBlocks: v.array(v.union(v.id("timeBasedWorkoutBlock"), v.id("distanceBasedWorkoutBlock"))),
+  notes: v.string(),
 }).index("by_athlete_and_date", ["athleteId", "dateUtc"]);
 
-export const createDefault = mutation({
-  args: { dateUtc: v.number() },
+export const create = mutation({
+  args: {
+    dateUtc: v.number(),
+    timeOfDay: timeOfDay.optional(),
+    totalDistanceMeters: v.number().optional(),
+    totalTimeSeconds: v.number().optional(),
+    notes: v.string().optional(),
+  },
   handler: async (ctx, args) => {
     const userId = await getUserId(ctx);
     return ctx.db.insert("prescribedWorkout", {
       athleteId: userId,
-      timeOfDay: "morning",
+      ...(args.timeOfDay ? { timeOfDay: args.timeOfDay } : {}),
       dateUtc: args.dateUtc,
-      totalDistanceMeters: 0,
+      ...(args.totalDistanceMeters ? { totalDistanceMeters: args.totalDistanceMeters } : {}),
+      ...(args.totalTimeSeconds ? { totalTimeSeconds: args.totalTimeSeconds } : {}),
       workoutBlocks: [],
+      notes: args.notes ?? "",
     });
   },
 });
