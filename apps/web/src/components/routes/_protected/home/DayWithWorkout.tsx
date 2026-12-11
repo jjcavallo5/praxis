@@ -38,9 +38,7 @@ export const DayWithWorkout = ({ dateUtc }: DayWithWorkoutProps) => {
   return (
     <DayWithWorkoutSkeleton dateUtc={dateUtc}>
       {workouts.map((workout) => (
-        <p className="text-center mb-1">
-          {workout.timeOfDay ? toTitleCase(workout.timeOfDay) : ""} Run: {getDisplay(workout)}
-        </p>
+        <p className="text-center mb-1">{getDisplay(workout)}</p>
       ))}
     </DayWithWorkoutSkeleton>
   );

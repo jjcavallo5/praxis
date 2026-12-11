@@ -8,6 +8,10 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+export const milesToMeters = (miles: number) => {
+  return Math.round(miles * 1609);
+};
+
 export const metersToMiles = (meters: number) => {
   return (meters / 1609).toFixed(1);
 };
