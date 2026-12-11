@@ -34,7 +34,7 @@ const TrainingWeek = () => {
       </div>
       <div className="grid grid-cols-7">
         {getWeek(weekBase).map((dateUtc) => (
-          <Suspense fallback={<DayWithWorkoutSkeleton dateUtc={dateUtc} />}>
+          <Suspense fallback={<DayWithWorkoutSkeleton dateUtc={dateUtc} />} key={dateUtc}>
             <DayWithWorkout dateUtc={dateUtc} />
           </Suspense>
         ))}
