@@ -2,7 +2,6 @@ import { defineTable } from "convex/server";
 import { ConvexError, v } from "convex/values";
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import { getUserId, getWeek } from "./utils";
-import { api } from "./_generated/api";
 
 const effortLevel = v.union(
   v.literal("recovery"),

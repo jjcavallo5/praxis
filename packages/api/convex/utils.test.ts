@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vite-plus/test";
 import { convexTest } from "convex-test";
 import schema from "./schema";
-import { api } from "./_generated/api";
 import { modules } from "../test.setup";
 import { getUserId } from "./utils";
 

@@ -1,5 +1,5 @@
 import type { ClassValue } from "clsx";
-import type { api, DataModel } from "@praxis/api";
+import type { api } from "@praxis/api";
 import type { FunctionReturnType } from "convex/server";
 import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";

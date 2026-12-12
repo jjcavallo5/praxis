@@ -3,7 +3,6 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import type { Id } from "@praxis/api/convex/_generated/dataModel";
 import { api } from "@praxis/api";
 import { metersToMiles, secondsToHMS } from "@/lib/utils";
-import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 
