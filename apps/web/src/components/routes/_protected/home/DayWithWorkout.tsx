@@ -1,4 +1,4 @@
-import { metersToMiles, secondsToHMS } from "@/lib/utils";
+import { metersToMiles, secondsToHMS, utcDate } from "@/lib/utils";
 import { useRouter } from "@tanstack/react-router";
 import type { WorkoutType } from "@/lib/types";
 
@@ -10,6 +10,7 @@ type DayWithWorkoutProps = {
 
 const DayWithWorkout = ({ workouts, dateUtc, barStyle }: DayWithWorkoutProps) => {
   const router = useRouter();
+  const todayUtc = utcDate().getTime();
 
   const getDisplay = (workout: (typeof workouts)[number]) => {
     if (workout.totalDistanceMeters !== undefined)
@@ -23,7 +24,9 @@ const DayWithWorkout = ({ workouts, dateUtc, barStyle }: DayWithWorkoutProps) =>
       <p className="text-muted-foreground font-bold">
         {new Date(dateUtc).toLocaleString("en-US", { weekday: "short" })}
       </p>
-      <p className="text-text font-black mb-2">
+      <p
+        className={`aspect-square ${todayUtc === dateUtc ? "bg-accent text-black" : ""} text-center rounded-full text-text font-black mb-2`}
+      >
         {new Date(dateUtc).toLocaleString("en-US", { day: "numeric" })}
       </p>
       {workouts.map((workout) => (
@@ -38,7 +41,7 @@ const DayWithWorkout = ({ workouts, dateUtc, barStyle }: DayWithWorkoutProps) =>
         </button>
       ))}
       <div className="h-24 mt-1 w-[16px] flex flex-col items-end justify-end">
-        <div className={"w-[16px] rounded-t"} style={barStyle} />
+        <div className={"w-[16px] rounded-t bg-accent"} style={barStyle} />
       </div>
     </div>
   );

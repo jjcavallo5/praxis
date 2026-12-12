@@ -45,7 +45,6 @@ const TrainingWeek = ({ className }: TrainingWeekProps) => {
             workouts={dayWorkouts}
             barStyle={{
               height: getBarHeightForIndex(idx),
-              backgroundColor: "#ff0000",
             }}
           />
         ))}
