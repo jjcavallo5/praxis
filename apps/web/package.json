@@ -6,7 +6,7 @@
     "@/*": "./src/*"
   },
   "scripts": {
-    "dev": "vp dev --port 3000",
+    "dev": "vp dev --port 3000 --host 0.0.0.0",
     "generate-routes": "tsr generate",
     "test": "vp test",
     "test:coverage": "vp test --coverage",

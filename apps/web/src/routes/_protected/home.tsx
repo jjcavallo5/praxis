@@ -22,9 +22,9 @@ function RouteComponent() {
   const context = Route.useRouteContext();
 
   return (
-    <main className="flex flex-col w-full min-h-screen items-center">
+    <main className="flex flex-col w-full min-h-screen items-center text-sm lg:text-lg">
       <AppHeader />
-      <div className="flex flex-col w-full max-w-[1000px] py-8 mb-6">
+      <div className="flex flex-col w-full max-w-[1000px] py-8 mb-6 px-2">
         <h1 className="text-xl font-bold italic">Welcome, {context.firstName ?? "to Praxis"}</h1>
         <TrainingWeek />
       </div>
