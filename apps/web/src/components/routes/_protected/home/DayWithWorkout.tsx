@@ -24,11 +24,13 @@ const DayWithWorkout = ({ workouts, dateUtc, barStyle }: DayWithWorkoutProps) =>
       <p className="text-muted-foreground font-bold">
         {new Date(dateUtc).toLocaleString("en-US", { weekday: "short" })}
       </p>
-      <p
-        className={`aspect-square ${todayUtc === dateUtc ? "bg-accent text-black" : ""} text-center rounded-full text-text font-black mb-2`}
+      <div
+        className={`flex items-center justify-center h-8 w-8 mb-2 rounded-full ${todayUtc === dateUtc ? "bg-accent text-black" : ""}`}
       >
-        {new Date(dateUtc).toLocaleString("en-US", { day: "numeric" })}
-      </p>
+        <p className="text-center text-text font-black">
+          {new Date(dateUtc).toLocaleString("en-US", { day: "numeric" })}
+        </p>
+      </div>
       {workouts.map((workout) => (
         <button
           key={workout._id}
@@ -40,6 +42,11 @@ const DayWithWorkout = ({ workouts, dateUtc, barStyle }: DayWithWorkoutProps) =>
           <p className="text-center mb-1">{getDisplay(workout)}</p>
         </button>
       ))}
+
+      {workouts.length === 0 && (
+        <p className="text-muted-foreground text-xs text-center">Rest Day</p>
+      )}
+
       <div className="h-24 mt-1 w-[16px] flex flex-col items-end justify-end">
         <div className={"w-[16px] rounded-t bg-accent"} style={barStyle} />
       </div>
