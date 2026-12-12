@@ -21,7 +21,7 @@ function RouteComponent() {
 
   return (
     <main className="flex flex-col items-center">
-      <div className="max-w-[1000px] flex flex-col mt-8">
+      <div className="w-[1000px] max-w-full px-4 flex flex-col mt-8">
         <span className="flex flex-row items-center mb-8">
           <Button
             variant="ghost"
@@ -39,20 +39,17 @@ function RouteComponent() {
             })}
           </h1>
         </span>
-        {workout.totalDistanceMeters && (
-          <span className="flex flex-row items-center gap-1">
-            <p className="text-muted-foreground">Total Distance:</p>
-            <p>{metersToMiles(workout.totalDistanceMeters)}</p>
-          </span>
-        )}
-        {workout.totalTimeSeconds && (
-          <span className="flex flex-row items-center gap-1">
-            <p className="text-muted-foreground">Total Time:</p>
-            <p>{secondsToHMS(workout.totalTimeSeconds)}</p>
-          </span>
-        )}
-        <Label>Notes:</Label>
-        {workout.notes ? <p>{workout.notes}</p> : <p className="text-muted-foreground">No notes</p>}
+
+        <div className="border-border border bg-card flex flex-col p-4">
+          <p className="mb-4">{workout.notes}</p>
+          <h3 className="font-bold text-muted-foreground">Planned</h3>
+          {workout.totalDistanceMeters && (
+            <h2 className="font-bold">{metersToMiles(workout.totalDistanceMeters)}mi</h2>
+          )}
+          {workout.totalTimeSeconds && (
+            <h2 className="font-bold">{secondsToHMS(workout.totalTimeSeconds)}</h2>
+          )}
+        </div>
       </div>
     </main>
   );
