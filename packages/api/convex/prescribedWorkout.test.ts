@@ -28,17 +28,20 @@ describe("listForDate", () => {
         dateUtc: now,
         timeOfDay: "morning",
         workoutBlocks: [blockId, timeBlockId],
+        notes: "",
       });
 
       await ctx.db.insert("prescribedWorkout", {
         athleteId: "another-user",
         dateUtc: now,
         workoutBlocks: [blockId],
+        notes: "",
       });
       await ctx.db.insert("prescribedWorkout", {
         athleteId,
         dateUtc: now + 1,
         workoutBlocks: [blockId],
+        notes: "",
       });
 
       return Promise.all([ctx.db.get(blockId), ctx.db.get(timeBlockId)]);

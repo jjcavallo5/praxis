@@ -30,7 +30,7 @@ const TrainingWeek = ({ className }: TrainingWeekProps) => {
   };
 
   return (
-    <div className={cn("flex flex-col border-border border rounded", className)}>
+    <div className={cn("flex flex-col border-border border rounded bg-card", className)}>
       <div className="flex flex-row justify-between items-center p-4 mb-2 bg-muted">
         <h3 className="font-bold italic text-muted-foreground">
           {dateBase.toLocaleDateString("en-us", { month: "long" })}
