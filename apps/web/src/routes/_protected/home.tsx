@@ -3,9 +3,9 @@ import { authStateFn } from "@/integrations/clerk/auth.functions";
 import { createFileRoute } from "@tanstack/react-router";
 import { api } from "@praxis/api";
 import { convexQuery } from "@convex-dev/react-query";
-import { getWeek } from "@/lib/utils";
 import TrainingWeek from "@/components/routes/_protected/home/TrainingWeek";
-import { useState } from "react";
+import { Suspense } from "react";
+import { Spinner } from "@/components/ui/spinner";
 
 export const Route = createFileRoute("/_protected/home")({
   beforeLoad: () => authStateFn(),
@@ -20,14 +20,15 @@ export const Route = createFileRoute("/_protected/home")({
 
 function RouteComponent() {
   const context = Route.useRouteContext();
-  const workouts = Route.useLoaderData();
 
   return (
     <main className="flex flex-col w-full min-h-screen items-center text-sm lg:text-lg">
       <AppHeader />
       <div className="flex flex-col w-full max-w-[1000px] py-8 mb-6 px-2">
         <h1 className="text-xl font-bold italic">Welcome, {context.firstName ?? "to Praxis"}</h1>
-        <TrainingWeek workouts={workouts} datesUtc={getWeek(new Date())} />
+        <Suspense fallback={<Spinner />}>
+          <TrainingWeek />
+        </Suspense>
       </div>
     </main>
   );

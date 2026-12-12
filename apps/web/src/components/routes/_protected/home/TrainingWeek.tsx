@@ -1,12 +1,16 @@
 import { useState } from "react";
 import DayWithWorkout from "./DayWithWorkout";
-import { getDailyMileage, getWeek, utcDate } from "@/lib/utils";
+import { getDailyMileage, getWeek, utcDate, cn } from "@/lib/utils";
 import { convexQuery } from "@convex-dev/react-query";
 import { api } from "@praxis/api";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import WeekControls from "./WeekControls";
 
-const TrainingWeek = () => {
+type TrainingWeekProps = {
+  className?: string;
+};
+
+const TrainingWeek = ({ className }: TrainingWeekProps) => {
   const [dateBase, setDateBase] = useState(utcDate());
   const datesUtc = getWeek(dateBase);
 
@@ -18,17 +22,19 @@ const TrainingWeek = () => {
 
   const getBarHeightForIndex = (idx: number) => {
     const maxDay = Math.max(...dailyMileage);
-    if (maxDay === 0) return "h-[1px]";
+    if (maxDay === 0) return "1%";
     const todaysMileage = dailyMileage[idx];
-    if (todaysMileage === undefined) return "h-[1px]";
+    if (todaysMileage === undefined) return "1%";
     const heightPercent = (todaysMileage / maxDay) * 100;
     return `${heightPercent.toFixed(0)}%`;
   };
 
   return (
-    <div className="flex flex-col">
-      <div className="flex flex-row justify-between items-center mt-4 mb-2">
-        <h2 className="mb-2">Your Training</h2>
+    <div className={cn("flex flex-col border-border border rounded", className)}>
+      <div className="flex flex-row justify-between items-center p-4 mb-2 bg-muted">
+        <h3 className="font-bold italic text-muted-foreground">
+          {dateBase.toLocaleDateString("en-us", { month: "long" })}
+        </h3>
         <WeekControls dateBase={dateBase} setDateBase={setDateBase} />
       </div>
       <div className="grid grid-cols-7">
