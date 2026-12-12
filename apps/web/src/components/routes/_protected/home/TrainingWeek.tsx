@@ -1,15 +1,18 @@
+import { useState } from "react";
 import DayWithWorkout from "./DayWithWorkout";
-import type { WorkoutType } from "@/lib/types";
-import { getDailyMileage } from "@/lib/utils";
+import { getDailyMileage, getWeek, utcDate } from "@/lib/utils";
+import { convexQuery } from "@convex-dev/react-query";
+import { api } from "@praxis/api";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import WeekControls from "./WeekControls";
 
-type TrainingWeekProps = {
-  workouts: WorkoutType[][];
-  datesUtc: number[];
-};
+const TrainingWeek = () => {
+  const [dateBase, setDateBase] = useState(utcDate());
+  const datesUtc = getWeek(dateBase);
 
-const TrainingWeek = ({ workouts, datesUtc }: TrainingWeekProps) => {
-  if (workouts.length !== datesUtc.length)
-    throw new Error("TrainingWeek.tsx: workouts and datesUtc should have the same length");
+  const { data: workouts } = useSuspenseQuery(
+    convexQuery(api.prescribedWorkout.listForWeek, { dateUtc: dateBase.setUTCHours(0, 0, 0, 0) }),
+  );
 
   const dailyMileage = getDailyMileage(workouts);
 
@@ -24,7 +27,10 @@ const TrainingWeek = ({ workouts, datesUtc }: TrainingWeekProps) => {
 
   return (
     <div className="flex flex-col">
-      <h2 className="mb-2">Your Training</h2>
+      <div className="flex flex-row justify-between items-center mt-4 mb-2">
+        <h2 className="mb-2">Your Training</h2>
+        <WeekControls dateBase={dateBase} setDateBase={setDateBase} />
+      </div>
       <div className="grid grid-cols-7">
         {workouts.map((dayWorkouts, idx) => (
           <DayWithWorkout

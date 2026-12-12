@@ -25,14 +25,14 @@ export const secondsToHMS = (seconds: number): string => {
   return [hrs > 0 && `${hrs}hr`, mins > 0 && `${mins}min`, `${secs}s`].filter(Boolean).join(" ");
 };
 
-export const utcDate = (date: Date) => {
-  return new Date(date).setUTCHours(0, 0, 0, 0);
+export const utcDate = (date: Date = new Date()) => {
+  return new Date(new Date(date).setUTCHours(0, 0, 0, 0));
 };
 
 export const getWeek = (base: Date) => {
   const dayIdx = base.getDay();
   const weekStart = base.setUTCHours(0, 0, 0, 0) - DAY_MS * dayIdx;
-  return [2, 3, 4, 5, 6, 7, 8].map((day) => weekStart + DAY_MS * day);
+  return [1, 2, 3, 4, 5, 6, 7].map((day) => weekStart + DAY_MS * day);
 };
 
 export const toTitleCase = (str: string): string => {

@@ -5,7 +5,7 @@ import { api } from "@praxis/api";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { ArrowRight, ChevronDown, LoaderCircle } from "lucide-react";
+import { ChevronDown, LoaderCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -72,7 +72,7 @@ function RouteComponent() {
             create.mutate({
               totalDistanceMeters: milesToMeters(distance),
               notes,
-              dateUtc: date ? utcDate(date) : utcDate(new Date()),
+              dateUtc: utcDate(date).getTime(),
             })
           }
         >

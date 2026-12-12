@@ -20,6 +20,7 @@ export const Route = createFileRoute("/_protected/home")({
 
 function RouteComponent() {
   const context = Route.useRouteContext();
+  const workouts = Route.useLoaderData();
 
   return (
     <main className="flex flex-col w-full min-h-screen items-center text-sm lg:text-lg">

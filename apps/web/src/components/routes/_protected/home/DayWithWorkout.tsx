@@ -19,7 +19,7 @@ const DayWithWorkout = ({ workouts, dateUtc, barStyle }: DayWithWorkoutProps) =>
   };
 
   return (
-    <div key={dateUtc} className="flex flex-col items-center px-4 py-8">
+    <div key={dateUtc} className="flex flex-col items-center px-4">
       <p className="text-muted-foreground font-bold">
         {new Date(dateUtc).toLocaleString("en-US", { weekday: "short" })}
       </p>
