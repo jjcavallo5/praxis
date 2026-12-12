@@ -1,22 +1,18 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { convexQuery } from "@convex-dev/react-query";
-import { api } from "@praxis/api";
 import type { PropsWithChildren } from "react";
 import { metersToMiles, secondsToHMS } from "@/lib/utils";
 import { useRouter } from "@tanstack/react-router";
+import type { WorkoutType } from "@/lib/types";
 
 type DayWithWorkoutProps = {
+  workouts: WorkoutType[];
   dateUtc: number;
-  barStyle: {
-    heightClassName: string;
-    bgColorClassName: string;
-  };
+  barStyle: React.CSSProperties;
 };
 
 export const DayWithWorkoutSkeleton = ({
   dateUtc,
   children,
-}: PropsWithChildren<Omit<DayWithWorkoutProps, "barStyle">>) => (
+}: PropsWithChildren<{ dateUtc: number }>) => (
   <div key={dateUtc} className="flex flex-col items-center px-4 py-8">
     <p className="text-muted-foreground font-bold">
       {new Date(dateUtc).toLocaleString("en-US", { month: "short" })}
@@ -28,10 +24,7 @@ export const DayWithWorkoutSkeleton = ({
   </div>
 );
 
-export const DayWithWorkout = ({ dateUtc, barStyle }: DayWithWorkoutProps) => {
-  const { data: workouts } = useSuspenseQuery(
-    convexQuery(api.prescribedWorkout.listForDate, { dateUtc }),
-  );
+export const DayWithWorkout = ({ workouts, dateUtc, barStyle }: DayWithWorkoutProps) => {
   const router = useRouter();
 
   const getDisplay = (workout: (typeof workouts)[number]) => {
@@ -40,6 +33,8 @@ export const DayWithWorkout = ({ dateUtc, barStyle }: DayWithWorkoutProps) => {
     if (workout.totalTimeSeconds !== undefined) return secondsToHMS(workout.totalTimeSeconds);
     return "";
   };
+
+  console.log(barStyle);
 
   return (
     <DayWithWorkoutSkeleton dateUtc={dateUtc}>
@@ -53,10 +48,8 @@ export const DayWithWorkout = ({ dateUtc, barStyle }: DayWithWorkoutProps) => {
           >
             <p className="text-center mb-1">{getDisplay(workout)}</p>
           </button>
-          <div className="h-32 w-[16px] flex flex-col items-end">
-            <div
-              className={`w-[16px] rounded-t ${barStyle.heightClassName} ${barStyle.bgColorClassName}`}
-            />
+          <div className="h-24 w-[16px] flex flex-col items-end justify-end">
+            <div className={"w-[16px] rounded-t"} style={barStyle} />
           </div>
         </div>
       ))}

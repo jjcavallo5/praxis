@@ -1,4 +1,6 @@
 import type { ClassValue } from "clsx";
+import type { api, DataModel } from "@praxis/api";
+import type { FunctionReturnType } from "convex/server";
 import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -35,4 +37,12 @@ export const getWeek = (base: Date) => {
 
 export const toTitleCase = (str: string): string => {
   return str.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase());
+};
+
+export const getDailyMileage = (
+  workoutsByDay: FunctionReturnType<typeof api.prescribedWorkout.listForDate>[],
+) => {
+  return workoutsByDay.map((day) =>
+    day.reduce((acc, curr) => acc + (curr.totalDistanceMeters ?? 0), 0.0),
+  );
 };
