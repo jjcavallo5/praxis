@@ -6,7 +6,7 @@ const HeroSection = () => {
   const router = useRouter();
 
   return (
-    <div className="flex flex-col items-center border-[1px] border-border w-full max-w-256 py-64">
+    <div className="flex flex-col items-center w-full max-w-256 py-64">
       <h1 className="text-4xl italic font-black">PRAXIS</h1>
       <p className="text-muted-foreground italic">Training Calendar</p>
 
