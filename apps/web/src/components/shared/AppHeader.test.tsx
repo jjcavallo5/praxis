@@ -16,6 +16,8 @@ const auth = vi.hoisted(() => ({
   },
 }));
 
+const matchRoute = vi.hoisted(() => vi.fn());
+
 function setAuthState(state: typeof auth.state) {
   act(() => {
     auth.state = state;
@@ -59,12 +61,14 @@ vi.mock("@tanstack/react-router", () => ({
       {children}
     </a>
   ),
+  useMatchRoute: () => matchRoute,
 }));
 
 describe("AppHeader", () => {
   beforeEach(() => {
     setAuthState("signed-out");
     vi.clearAllMocks();
+    matchRoute.mockReturnValue(true);
   });
 
   afterEach(cleanup);
@@ -90,7 +94,7 @@ describe("AppHeader", () => {
     }
   });
 
-  it("renders the dashboard link and user menu when signed in", () => {
+  it("renders the dashboard link and user menu when signed in on the landing page", () => {
     setAuthState("signed-in");
     render(<AppHeader />);
 
@@ -100,13 +104,27 @@ describe("AppHeader", () => {
     expect(screen.queryByRole("button", { name: "Sign up" })).toBeNull();
   });
 
+  it("hides the dashboard link on other routes while keeping the user menu", () => {
+    matchRoute.mockReturnValue(false);
+    setAuthState("signed-in");
+    render(<AppHeader />);
+
+    expect(matchRoute).toHaveBeenCalledWith({ to: "/" });
+    expect(screen.queryByRole("link", { name: /dashboard/i })).toBeNull();
+    expect(screen.getByRole("button", { name: "User menu" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Toggle theme" })).toBeTruthy();
+  });
+
   it("keeps the brand visible while authentication is loading", () => {
     setAuthState("loading");
     render(<AppHeader />);
 
     expect(screen.getByRole("link", { name: "PRAXIS" })).toBeTruthy();
     expect(screen.queryByRole("link", { name: /dashboard/i })).toBeNull();
-    expect(screen.queryAllByRole("button")).toHaveLength(0);
+    expect(screen.getByRole("button", { name: "Toggle theme" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Sign in" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Sign up" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "User menu" })).toBeNull();
   });
 
   it("updates the controls when authentication changes", () => {
