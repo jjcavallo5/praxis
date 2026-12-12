@@ -11,6 +11,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import type { ConvexReactClient } from "convex/react";
 import type { ConvexQueryClient } from "@convex-dev/react-query";
 import { Toaster } from "sonner";
+import { ThemeProvider } from "@/components/context/theme-context";
 
 interface MyRouterContext {
   queryClient: QueryClient;
@@ -51,7 +52,9 @@ function AppWrapper({ children }: { children: React.ReactNode }) {
   const context = Route.useRouteContext();
   return (
     <ClerkConvexProvider client={context.convexClient}>
-      <RootDocument>{children}</RootDocument>
+      <ThemeProvider>
+        <RootDocument>{children}</RootDocument>
+      </ThemeProvider>
     </ClerkConvexProvider>
   );
 }
