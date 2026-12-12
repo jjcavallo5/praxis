@@ -22,9 +22,9 @@ const TrainingWeek = ({ className }: TrainingWeekProps) => {
 
   const getBarHeightForIndex = (idx: number) => {
     const maxDay = Math.max(...dailyMileage);
-    if (maxDay === 0) return "1%";
+    if (maxDay === 0) return "0%";
     const todaysMileage = dailyMileage[idx];
-    if (todaysMileage === undefined) return "1%";
+    if (todaysMileage === undefined) return "0%";
     const heightPercent = (todaysMileage / maxDay) * 100;
     return `${heightPercent.toFixed(0)}%`;
   };

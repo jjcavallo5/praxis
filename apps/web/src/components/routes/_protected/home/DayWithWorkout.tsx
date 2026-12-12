@@ -27,20 +27,19 @@ const DayWithWorkout = ({ workouts, dateUtc, barStyle }: DayWithWorkoutProps) =>
         {new Date(dateUtc).toLocaleString("en-US", { day: "numeric" })}
       </p>
       {workouts.map((workout) => (
-        <div className="flex flex-col items-center" key={workout._id}>
-          <button
-            className="hover:bg-muted cursor-pointer rounded py-1 px-2"
-            onClick={() =>
-              router.navigate({ to: "/workouts/$workoutId", params: { workoutId: workout._id } })
-            }
-          >
-            <p className="text-center mb-1">{getDisplay(workout)}</p>
-          </button>
-          <div className="h-24 mt-1 w-[16px] flex flex-col items-end justify-end">
-            <div className={"w-[16px] rounded-t"} style={barStyle} />
-          </div>
-        </div>
+        <button
+          key={workout._id}
+          className="hover:bg-muted cursor-pointer rounded py-1 px-2"
+          onClick={() =>
+            router.navigate({ to: "/workouts/$workoutId", params: { workoutId: workout._id } })
+          }
+        >
+          <p className="text-center mb-1">{getDisplay(workout)}</p>
+        </button>
       ))}
+      <div className="h-24 mt-1 w-[16px] flex flex-col items-end justify-end">
+        <div className={"w-[16px] rounded-t"} style={barStyle} />
+      </div>
     </div>
   );
 };
