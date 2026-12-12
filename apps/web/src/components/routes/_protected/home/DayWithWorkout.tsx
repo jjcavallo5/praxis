@@ -1,4 +1,3 @@
-import type { PropsWithChildren } from "react";
 import { metersToMiles, secondsToHMS } from "@/lib/utils";
 import { useRouter } from "@tanstack/react-router";
 import type { WorkoutType } from "@/lib/types";
@@ -9,22 +8,7 @@ type DayWithWorkoutProps = {
   barStyle: React.CSSProperties;
 };
 
-export const DayWithWorkoutSkeleton = ({
-  dateUtc,
-  children,
-}: PropsWithChildren<{ dateUtc: number }>) => (
-  <div key={dateUtc} className="flex flex-col items-center px-4 py-8">
-    <p className="text-muted-foreground font-bold">
-      {new Date(dateUtc).toLocaleString("en-US", { month: "short" })}
-    </p>
-    <p className="text-text font-black mb-2">
-      {new Date(dateUtc).toLocaleString("en-US", { day: "numeric" })}
-    </p>
-    {children}
-  </div>
-);
-
-export const DayWithWorkout = ({ workouts, dateUtc, barStyle }: DayWithWorkoutProps) => {
+const DayWithWorkout = ({ workouts, dateUtc, barStyle }: DayWithWorkoutProps) => {
   const router = useRouter();
 
   const getDisplay = (workout: (typeof workouts)[number]) => {
@@ -34,10 +18,14 @@ export const DayWithWorkout = ({ workouts, dateUtc, barStyle }: DayWithWorkoutPr
     return "";
   };
 
-  console.log(barStyle);
-
   return (
-    <DayWithWorkoutSkeleton dateUtc={dateUtc}>
+    <div key={dateUtc} className="flex flex-col items-center px-4 py-8">
+      <p className="text-muted-foreground font-bold">
+        {new Date(dateUtc).toLocaleString("en-US", { weekday: "short" })}
+      </p>
+      <p className="text-text font-black mb-2">
+        {new Date(dateUtc).toLocaleString("en-US", { day: "numeric" })}
+      </p>
       {workouts.map((workout) => (
         <div className="flex flex-col items-center" key={workout._id}>
           <button
@@ -48,11 +36,13 @@ export const DayWithWorkout = ({ workouts, dateUtc, barStyle }: DayWithWorkoutPr
           >
             <p className="text-center mb-1">{getDisplay(workout)}</p>
           </button>
-          <div className="h-24 w-[16px] flex flex-col items-end justify-end">
+          <div className="h-24 mt-1 w-[16px] flex flex-col items-end justify-end">
             <div className={"w-[16px] rounded-t"} style={barStyle} />
           </div>
         </div>
       ))}
-    </DayWithWorkoutSkeleton>
+    </div>
   );
 };
+
+export default DayWithWorkout;

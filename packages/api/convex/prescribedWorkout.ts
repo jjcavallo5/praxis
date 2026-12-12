@@ -1,7 +1,8 @@
 import { defineTable } from "convex/server";
 import { ConvexError, v } from "convex/values";
-import { mutation, query } from "./_generated/server";
-import { getUserId } from "./utils";
+import { mutation, query, type QueryCtx } from "./_generated/server";
+import { getUserId, getWeek } from "./utils";
+import { api } from "./_generated/api";
 
 const effortLevel = v.union(
   v.literal("recovery"),
@@ -82,24 +83,27 @@ export const get = query({
   },
 });
 
+const getWorkoutsForDate = async (ctx: QueryCtx, dateUtc: number) => {
+  const userId = await getUserId(ctx);
+  const workouts = await ctx.db
+    .query("prescribedWorkout")
+    .withIndex("by_athlete_and_date", (q) => q.eq("athleteId", userId).eq("dateUtc", dateUtc))
+    .collect();
+  return Promise.all(
+    workouts.map(async (workout) => ({
+      ...workout,
+      workoutBlocks: await Promise.all(workout.workoutBlocks.map((blockId) => ctx.db.get(blockId))),
+    })),
+  );
+};
+
 export const listForDate = query({
   args: { dateUtc: v.number() },
-  handler: async (ctx, args) => {
-    const userId = await getUserId(ctx);
-    const workouts = await ctx.db
-      .query("prescribedWorkout")
-      .withIndex("by_athlete_and_date", (q) =>
-        q.eq("athleteId", userId).eq("dateUtc", args.dateUtc),
-      )
-      .collect();
+  handler: async (ctx, args) => getWorkoutsForDate(ctx, args.dateUtc),
+});
 
-    return Promise.all(
-      workouts.map(async (workout) => ({
-        ...workout,
-        workoutBlocks: await Promise.all(
-          workout.workoutBlocks.map((blockId) => ctx.db.get(blockId)),
-        ),
-      })),
-    );
-  },
+export const listForWeek = query({
+  args: { dateUtc: v.number() },
+  handler: async (ctx, args) =>
+    Promise.all(getWeek(new Date(args.dateUtc)).map((dateUtc) => getWorkoutsForDate(ctx, dateUtc))),
 });

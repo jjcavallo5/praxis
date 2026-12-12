@@ -32,7 +32,7 @@ export const utcDate = (date: Date) => {
 export const getWeek = (base: Date) => {
   const dayIdx = base.getDay();
   const weekStart = base.setUTCHours(0, 0, 0, 0) - DAY_MS * dayIdx;
-  return [0, 1, 2, 3, 4, 5, 6].map((day) => weekStart + DAY_MS * day);
+  return [2, 3, 4, 5, 6, 7, 8].map((day) => weekStart + DAY_MS * day);
 };
 
 export const toTitleCase = (str: string): string => {
