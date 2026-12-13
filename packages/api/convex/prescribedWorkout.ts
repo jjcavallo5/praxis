@@ -1,7 +1,8 @@
 import { defineTable } from "convex/server";
 import { ConvexError, v } from "convex/values";
 import { mutation, query, type QueryCtx } from "./_generated/server";
-import { getUserId, getWeek } from "./utils";
+import { getUserId } from "./utils";
+import { getWeek } from "..";
 
 const effortLevel = v.union(
   v.literal("recovery"),
@@ -37,17 +38,17 @@ export const distanceBasedWorkoutBlock = defineTable({
 
 export const prescribedWorkout = defineTable({
   athleteId: v.string(),
-  dateUtc: v.number(),
+  serializedDate: v.string(),
   timeOfDay: timeOfDay.optional(),
   totalDistanceMeters: v.number().optional(),
   totalTimeSeconds: v.number().optional(),
   workoutBlocks: v.array(v.union(v.id("timeBasedWorkoutBlock"), v.id("distanceBasedWorkoutBlock"))),
   notes: v.string(),
-}).index("by_athlete_and_date", ["athleteId", "dateUtc"]);
+}).index("by_athlete_and_date", ["athleteId", "serializedDate"]);
 
 export const create = mutation({
   args: {
-    dateUtc: v.number(),
+    serializedDate: v.string(),
     timeOfDay: timeOfDay.optional(),
     totalDistanceMeters: v.number().optional(),
     totalTimeSeconds: v.number().optional(),
@@ -58,7 +59,7 @@ export const create = mutation({
     return ctx.db.insert("prescribedWorkout", {
       athleteId: userId,
       ...(args.timeOfDay ? { timeOfDay: args.timeOfDay } : {}),
-      dateUtc: args.dateUtc,
+      serializedDate: args.serializedDate,
       ...(args.totalDistanceMeters ? { totalDistanceMeters: args.totalDistanceMeters } : {}),
       ...(args.totalTimeSeconds ? { totalTimeSeconds: args.totalTimeSeconds } : {}),
       workoutBlocks: [],
@@ -82,11 +83,13 @@ export const get = query({
   },
 });
 
-const getWorkoutsForDate = async (ctx: QueryCtx, dateUtc: number) => {
+const getWorkoutsForDate = async (ctx: QueryCtx, serializedDate: string) => {
   const userId = await getUserId(ctx);
   const workouts = await ctx.db
     .query("prescribedWorkout")
-    .withIndex("by_athlete_and_date", (q) => q.eq("athleteId", userId).eq("dateUtc", dateUtc))
+    .withIndex("by_athlete_and_date", (q) =>
+      q.eq("athleteId", userId).eq("serializedDate", serializedDate),
+    )
     .collect();
   return Promise.all(
     workouts.map(async (workout) => ({
@@ -97,12 +100,14 @@ const getWorkoutsForDate = async (ctx: QueryCtx, dateUtc: number) => {
 };
 
 export const listForDate = query({
-  args: { dateUtc: v.number() },
-  handler: async (ctx, args) => getWorkoutsForDate(ctx, args.dateUtc),
+  args: { serializedDate: v.string() },
+  handler: async (ctx, args) => getWorkoutsForDate(ctx, args.serializedDate),
 });
 
 export const listForWeek = query({
-  args: { dateUtc: v.number() },
+  args: { serializedDate: v.string() },
   handler: async (ctx, args) =>
-    Promise.all(getWeek(new Date(args.dateUtc)).map((dateUtc) => getWorkoutsForDate(ctx, dateUtc))),
+    Promise.all(
+      getWeek(args.serializedDate).map((serializedDate) => getWorkoutsForDate(ctx, serializedDate)),
+    ),
 });
