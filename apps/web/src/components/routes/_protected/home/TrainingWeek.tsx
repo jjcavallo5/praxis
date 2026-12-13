@@ -1,8 +1,8 @@
 import { useState } from "react";
 import DayWithWorkout from "./DayWithWorkout";
-import { getDailyMileage, cn } from "@/lib/utils";
+import { getDailyMileage, cn, metersToMiles } from "@/lib/utils";
 import { convexQuery } from "@convex-dev/react-query";
-import { api, getWeek, serializeDate } from "@praxis/api";
+import { api, deserializeDate, getWeek, serializeDate } from "@praxis/api";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import WeekControls from "./WeekControls";
 
@@ -19,6 +19,7 @@ const TrainingWeek = ({ className }: TrainingWeekProps) => {
   );
 
   const dailyMileage = getDailyMileage(workouts);
+  const weekTotal = dailyMileage.reduce((acc, curr) => acc + curr, 0);
 
   const getBarHeightForIndex = (idx: number) => {
     const maxDay = Math.max(...dailyMileage);
@@ -48,6 +49,23 @@ const TrainingWeek = ({ className }: TrainingWeekProps) => {
             }}
           />
         ))}
+      </div>
+      <div className="bg-muted flex flex-row justify-between py-2 px-4">
+        <p className="text-muted-foreground text-sm">
+          {deserializeDate(datesForWeek[0]!).toLocaleDateString("en-us", {
+            month: "short",
+            day: "numeric",
+          })}{" "}
+          -{" "}
+          {deserializeDate(datesForWeek.at(-1)!).toLocaleDateString("en-us", {
+            month: "short",
+            day: "numeric",
+          })}
+        </p>
+        <div className="flex flex-row">
+          <p className="text-muted-foreground text-sm">Total:</p>
+          <p className="font-bold text-sm ml-2">{metersToMiles(weekTotal)}</p>
+        </div>
       </div>
     </div>
   );
