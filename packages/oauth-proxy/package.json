@@ -13,5 +13,13 @@
     "test": "NODE_OPTIONS=--no-experimental-webstorage vitest run",
     "test:coverage": "NODE_OPTIONS=--no-experimental-webstorage vitest run --coverage"
   },
-  "packageManager": "pnpm@10.21.0"
+  "packageManager": "pnpm@10.21.0",
+  "devDependencies": {
+    "@praxis/tooling": "workspace:",
+    "@vitest/coverage-v8": "catalog:",
+    "@types/express": "^5.0.6",
+    "express": "^5.3.0",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
 }
