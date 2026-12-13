@@ -10,7 +10,7 @@ const WeekControls = ({ dateBase, setDateBase }: WeekControlsProps) => (
   <div className="flex gap-2">
     <Button
       onClick={() => {
-        const newDate = new Date();
+        const newDate = new Date(dateBase);
         newDate.setDate(dateBase.getDate() - 7);
         setDateBase(newDate);
       }}
@@ -22,7 +22,7 @@ const WeekControls = ({ dateBase, setDateBase }: WeekControlsProps) => (
     </Button>
     <Button
       onClick={() => {
-        const newDate = new Date();
+        const newDate = new Date(dateBase);
         newDate.setDate(dateBase.getDate() + 7);
         setDateBase(newDate);
       }}
