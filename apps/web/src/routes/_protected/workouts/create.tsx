@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useConvexMutation } from "@convex-dev/react-query";
-import { api } from "@praxis/api";
+import { api, serializeDate } from "@praxis/api";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
@@ -9,7 +9,7 @@ import { ChevronDown, LoaderCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { milesToMeters, utcDate } from "@/lib/utils";
+import { milesToMeters } from "@/lib/utils";
 import { toast } from "sonner";
 import { useMutation } from "@tanstack/react-query";
 
@@ -72,7 +72,7 @@ function RouteComponent() {
             create.mutate({
               totalDistanceMeters: milesToMeters(distance),
               notes,
-              dateUtc: utcDate(date).getTime(),
+              serializedDate: serializeDate(date),
             })
           }
         >

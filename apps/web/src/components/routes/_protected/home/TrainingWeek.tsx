@@ -1,8 +1,8 @@
 import { useState } from "react";
 import DayWithWorkout from "./DayWithWorkout";
-import { getDailyMileage, getWeek, utcDate, cn } from "@/lib/utils";
+import { getDailyMileage, cn } from "@/lib/utils";
 import { convexQuery } from "@convex-dev/react-query";
-import { api } from "@praxis/api";
+import { api, getWeek, serializeDate } from "@praxis/api";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import WeekControls from "./WeekControls";
 
@@ -11,11 +11,11 @@ type TrainingWeekProps = {
 };
 
 const TrainingWeek = ({ className }: TrainingWeekProps) => {
-  const [dateBase, setDateBase] = useState(utcDate());
-  const datesUtc = getWeek(dateBase);
+  const [dateBase, setDateBase] = useState(new Date());
+  const datesForWeek = getWeek(serializeDate(dateBase));
 
   const { data: workouts } = useSuspenseQuery(
-    convexQuery(api.prescribedWorkout.listForWeek, { dateUtc: dateBase.setUTCHours(0, 0, 0, 0) }),
+    convexQuery(api.prescribedWorkout.listForWeek, { serializedDate: serializeDate(dateBase) }),
   );
 
   const dailyMileage = getDailyMileage(workouts);
@@ -40,8 +40,8 @@ const TrainingWeek = ({ className }: TrainingWeekProps) => {
       <div className="grid grid-cols-7">
         {workouts.map((dayWorkouts, idx) => (
           <DayWithWorkout
-            key={datesUtc[idx]}
-            dateUtc={datesUtc[idx]!}
+            key={datesForWeek[idx]}
+            serializedDate={datesForWeek[idx]!}
             workouts={dayWorkouts}
             barStyle={{
               height: getBarHeightForIndex(idx),

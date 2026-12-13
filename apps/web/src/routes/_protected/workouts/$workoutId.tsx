@@ -1,7 +1,7 @@
 import { convexQuery } from "@convex-dev/react-query";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import type { Id } from "@praxis/api/convex/_generated/dataModel";
-import { api } from "@praxis/api";
+import { api, deserializeDate } from "@praxis/api";
 import { metersToMiles, secondsToHMS } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
@@ -32,7 +32,7 @@ function RouteComponent() {
           </Button>
           <h1 className="text-2xl italic font-bold">
             Workout for{" "}
-            {new Date(workout.dateUtc).toLocaleDateString("en-us", {
+            {deserializeDate(workout.serializedDate).toLocaleDateString("en-us", {
               month: "long",
               day: "numeric",
             })}

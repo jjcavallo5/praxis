@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui/button";
-import { DAY_MS } from "@praxis/api/convex/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 type WeekControlsProps = {
@@ -10,7 +9,11 @@ type WeekControlsProps = {
 const WeekControls = ({ dateBase, setDateBase }: WeekControlsProps) => (
   <div className="flex gap-2">
     <Button
-      onClick={() => setDateBase(new Date(dateBase.getTime() - DAY_MS * 7))}
+      onClick={() => {
+        const newDate = new Date();
+        newDate.setDate(dateBase.getDate() - 7);
+        setDateBase(newDate);
+      }}
       variant="outline"
       size="icon-xs"
       className="cursor-pointer"
@@ -18,7 +21,11 @@ const WeekControls = ({ dateBase, setDateBase }: WeekControlsProps) => (
       <ChevronLeft />
     </Button>
     <Button
-      onClick={() => setDateBase(new Date(dateBase.getTime() + DAY_MS * 7))}
+      onClick={() => {
+        const newDate = new Date();
+        newDate.setDate(dateBase.getDate() + 7);
+        setDateBase(newDate);
+      }}
       variant="outline"
       size="icon-xs"
       className="cursor-pointer"

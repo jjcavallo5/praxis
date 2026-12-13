@@ -1,16 +1,17 @@
-import { metersToMiles, secondsToHMS, utcDate } from "@/lib/utils";
+import { metersToMiles, secondsToHMS } from "@/lib/utils";
 import { useRouter } from "@tanstack/react-router";
 import type { WorkoutType } from "@/lib/types";
+import { deserializeDate, serializeDate } from "@praxis/api";
 
 type DayWithWorkoutProps = {
   workouts: WorkoutType[];
-  dateUtc: number;
+  serializedDate: string;
   barStyle: React.CSSProperties;
 };
 
-const DayWithWorkout = ({ workouts, dateUtc, barStyle }: DayWithWorkoutProps) => {
+const DayWithWorkout = ({ workouts, serializedDate, barStyle }: DayWithWorkoutProps) => {
   const router = useRouter();
-  const todayUtc = utcDate().getTime();
+  const todaySerialized = serializeDate();
 
   const getDisplay = (workout: (typeof workouts)[number]) => {
     if (workout.totalDistanceMeters !== undefined)
@@ -20,15 +21,15 @@ const DayWithWorkout = ({ workouts, dateUtc, barStyle }: DayWithWorkoutProps) =>
   };
 
   return (
-    <div key={dateUtc} className="flex flex-col items-center px-4">
+    <div key={serializedDate} className="flex flex-col items-center px-4">
       <p className="text-muted-foreground font-bold">
-        {new Date(dateUtc).toLocaleString("en-US", { weekday: "short" })}
+        {deserializeDate(serializedDate).toLocaleString("en-US", { weekday: "short" })}
       </p>
       <div
-        className={`flex items-center justify-center h-8 w-8 mb-2 rounded-full ${todayUtc === dateUtc ? "bg-accent text-black" : ""}`}
+        className={`flex items-center justify-center h-8 w-8 mb-2 rounded-full ${todaySerialized === serializedDate ? "bg-accent text-black" : ""}`}
       >
         <p className="text-center text-text font-black">
-          {new Date(dateUtc).toLocaleString("en-US", { day: "numeric" })}
+          {deserializeDate(serializedDate).toLocaleString("en-US", { day: "numeric" })}
         </p>
       </div>
       {workouts.map((workout) => (

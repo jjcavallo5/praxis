@@ -1,7 +1,7 @@
 import AppHeader from "@/components/shared/AppHeader";
 import { authStateFn } from "@/integrations/clerk/auth.functions";
 import { createFileRoute } from "@tanstack/react-router";
-import { api } from "@praxis/api";
+import { api, serializeDate } from "@praxis/api";
 import { convexQuery } from "@convex-dev/react-query";
 import TrainingWeek from "@/components/routes/_protected/home/TrainingWeek";
 import { Suspense } from "react";
@@ -11,9 +11,7 @@ export const Route = createFileRoute("/_protected/home")({
   beforeLoad: () => authStateFn(),
   loader: ({ context }) =>
     context.queryClient.query(
-      convexQuery(api.prescribedWorkout.listForWeek, {
-        dateUtc: new Date().setUTCHours(0, 0, 0, 0),
-      }),
+      convexQuery(api.prescribedWorkout.listForWeek, { serializedDate: serializeDate() }),
     ),
   component: RouteComponent,
 });
