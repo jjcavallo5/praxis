@@ -1,0 +1,17 @@
+{
+  "name": "@praxis/oauth-proxy",
+  "version": "0.0.1",
+  "description": "Dev-only OAuth proxy server",
+  "keywords": [],
+  "license": "MIT",
+  "author": "Jeremy Cavallo",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "dev": "node --watch src/index.ts",
+    "test": "NODE_OPTIONS=--no-experimental-webstorage vitest run",
+    "test:coverage": "NODE_OPTIONS=--no-experimental-webstorage vitest run --coverage"
+  },
+  "packageManager": "pnpm@10.21.0"
+}
