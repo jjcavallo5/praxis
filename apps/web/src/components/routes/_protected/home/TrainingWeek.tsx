@@ -1,4 +1,3 @@
-import { useState } from "react";
 import DayWithWorkout from "./DayWithWorkout";
 import { getDailyMileage, cn, metersToMiles } from "@/lib/utils";
 import { convexQuery } from "@convex-dev/react-query";
@@ -8,10 +7,11 @@ import WeekControls from "./WeekControls";
 
 type TrainingWeekProps = {
   className?: string;
+  dateBase: Date;
+  setDateBase: (date: Date) => void;
 };
 
-const TrainingWeek = ({ className }: TrainingWeekProps) => {
-  const [dateBase, setDateBase] = useState(new Date());
+const TrainingWeek = ({ className, dateBase, setDateBase }: TrainingWeekProps) => {
   const datesForWeek = getWeek(serializeDate(dateBase));
 
   const { data: workouts } = useSuspenseQuery(
