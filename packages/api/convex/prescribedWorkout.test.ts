@@ -9,7 +9,7 @@ describe("listForDate", () => {
     const t = convexTest(schema, modules);
     const athleteId = "test-user";
     const asAuthedUser = t.withIdentity({ subject: athleteId });
-    const now = Date.now();
+    const serializedDate = "01/01/2026";
 
     const blocks = await t.run(async (ctx) => {
       const blockId = await ctx.db.insert("distanceBasedWorkoutBlock", {
@@ -25,7 +25,7 @@ describe("listForDate", () => {
 
       await ctx.db.insert("prescribedWorkout", {
         athleteId,
-        dateUtc: now,
+        serializedDate,
         timeOfDay: "morning",
         workoutBlocks: [blockId, timeBlockId],
         notes: "",
@@ -33,13 +33,13 @@ describe("listForDate", () => {
 
       await ctx.db.insert("prescribedWorkout", {
         athleteId: "another-user",
-        dateUtc: now,
+        serializedDate,
         workoutBlocks: [blockId],
         notes: "",
       });
       await ctx.db.insert("prescribedWorkout", {
         athleteId,
-        dateUtc: now + 1,
+        serializedDate: "01/02/2026",
         workoutBlocks: [blockId],
         notes: "",
       });
@@ -47,7 +47,7 @@ describe("listForDate", () => {
       return Promise.all([ctx.db.get(blockId), ctx.db.get(timeBlockId)]);
     });
 
-    const res = await asAuthedUser.query(api.prescribedWorkout.listForDate, { dateUtc: now });
+    const res = await asAuthedUser.query(api.prescribedWorkout.listForDate, { serializedDate });
 
     expect(res.length).toBe(1);
     expect(res[0]?.athleteId).toBe(athleteId);
@@ -58,6 +58,8 @@ describe("listForDate", () => {
     const t = convexTest(schema, modules);
     const asAuthedUser = t.withIdentity({ subject: "test-user" });
 
-    expect(await asAuthedUser.query(api.prescribedWorkout.listForDate, { dateUtc: 0 })).toEqual([]);
+    expect(
+      await asAuthedUser.query(api.prescribedWorkout.listForDate, { serializedDate: "01/01/2026" }),
+    ).toEqual([]);
   });
 });
