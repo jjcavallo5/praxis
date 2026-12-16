@@ -9,13 +9,13 @@
   "main": "src/index.ts",
   "types": "src/index.ts",
   "scripts": {
-    "dev": "node --watch src/index.ts",
+    "dev": "node --watch src/index.ts"
   },
-  "packageManager": "pnpm@10.21.0",
   "devDependencies": {
     "@praxis/tooling": "workspace:",
     "@types/express": "^5.0.6",
     "express": "^5.3.0",
-    "typescript": "catalog:",
-  }
+    "typescript": "catalog:"
+  },
+  "packageManager": "pnpm@10.21.0"
 }
