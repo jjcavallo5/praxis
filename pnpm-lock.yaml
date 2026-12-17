@@ -53,6 +53,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@clerk/backend':
+        specifier: ^3.37.0
+        version: 3.37.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@clerk/tanstack-react-start':
         specifier: ^1.7.14
         version: 1.7.14(@tanstack/react-router@1.170.46(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@tanstack/react-start@1.169.4(@voidzero-dev/vite-plus-core@1.4.0(@types/node@22.20.1)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.3))(esbuild@0.27.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rolldown@1.2.19))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -327,10 +330,6 @@ packages:
 
   '@blazediff/core@1.10.0':
     resolution: {integrity: sha512-AOQff0zgR7cGsZL+4E7hVkmujoPUpm0J9xzWGWZj5wCjd3gmxESXAPfKyuzs93VdpQNFhHlBhfOjrcZ+XTERtQ==}
-
-  '@clerk/backend@3.30.0':
-    resolution: {integrity: sha512-3VeYOs0awboLZ3oK0zp3hY9xFVQYd4Yt4FrYmP5jun1Im36v7cyteZgDd1bG2YfYWM1ETKkRymxU2v1rQNMwnA==}
-    engines: {node: '>=20.9.0'}
 
   '@clerk/backend@3.37.0':
     resolution: {integrity: sha512-XrC1mU6YpTd/GR/0wC80x8Z+WSFqdmo2mysIWe5OS4pdXH3U+l/PrCTdLNKp2ffATg+vAeOX19epeqtr+xJWjA==}
@@ -4214,14 +4213,6 @@ snapshots:
 
   '@blazediff/core@1.10.0': {}
 
-  '@clerk/backend@3.30.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
-    dependencies:
-      '@clerk/shared': 4.46.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      standardwebhooks: 1.1.1
-    transitivePeerDependencies:
-      - react
-      - react-dom
-
   '@clerk/backend@3.37.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@clerk/shared': 4.53.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -4258,7 +4249,7 @@ snapshots:
 
   '@clerk/tanstack-react-start@1.7.14(@tanstack/react-router@1.170.46(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@tanstack/react-start@1.169.4(@voidzero-dev/vite-plus-core@1.4.0(@types/node@22.20.1)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.3))(esbuild@0.27.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rolldown@1.2.19))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
-      '@clerk/backend': 3.30.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@clerk/backend': 3.37.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@clerk/react': 6.18.9(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@clerk/shared': 4.46.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@tanstack/react-router': 1.170.46(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
