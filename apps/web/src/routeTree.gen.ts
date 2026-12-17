@@ -14,6 +14,7 @@ import { Route as ProtectedRouteRouteImport } from './routes/_protected/route'
 import { Route as ProtectedHomeRouteImport } from './routes/_protected/home'
 import { Route as ProtectedWorkoutsWorkoutIdRouteImport } from './routes/_protected/workouts/$workoutId'
 import { Route as ProtectedWorkoutsCreateRouteImport } from './routes/_protected/workouts/create'
+import { Route as ApiClerkWebhookRouteImport } from './routes/api/clerk.webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,18 +41,25 @@ const ProtectedWorkoutsCreateRoute = ProtectedWorkoutsCreateRouteImport.update({
   path: '/workouts/create',
   getParentRoute: () => ProtectedRouteRoute,
 } as any)
+const ApiClerkWebhookRoute = ApiClerkWebhookRouteImport.update({
+  id: '/api/clerk/webhook',
+  path: '/api/clerk/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/home': typeof ProtectedHomeRoute
   '/workouts/$workoutId': typeof ProtectedWorkoutsWorkoutIdRoute
   '/workouts/create': typeof ProtectedWorkoutsCreateRoute
+  '/api/clerk/webhook': typeof ApiClerkWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/home': typeof ProtectedHomeRoute
   '/workouts/$workoutId': typeof ProtectedWorkoutsWorkoutIdRoute
   '/workouts/create': typeof ProtectedWorkoutsCreateRoute
+  '/api/clerk/webhook': typeof ApiClerkWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -60,12 +68,23 @@ export interface FileRoutesById {
   '/_protected/home': typeof ProtectedHomeRoute
   '/_protected/workouts/$workoutId': typeof ProtectedWorkoutsWorkoutIdRoute
   '/_protected/workouts/create': typeof ProtectedWorkoutsCreateRoute
+  '/api/clerk/webhook': typeof ApiClerkWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/home' | '/workouts/$workoutId' | '/workouts/create'
+  fullPaths:
+    | '/'
+    | '/home'
+    | '/workouts/$workoutId'
+    | '/workouts/create'
+    | '/api/clerk/webhook'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/home' | '/workouts/$workoutId' | '/workouts/create'
+  to:
+    | '/'
+    | '/home'
+    | '/workouts/$workoutId'
+    | '/workouts/create'
+    | '/api/clerk/webhook'
   id:
     | '__root__'
     | '/'
@@ -73,11 +92,13 @@ export interface FileRouteTypes {
     | '/_protected/home'
     | '/_protected/workouts/$workoutId'
     | '/_protected/workouts/create'
+    | '/api/clerk/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ProtectedRouteRoute: typeof ProtectedRouteRouteWithChildren
+  ApiClerkWebhookRoute: typeof ApiClerkWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -117,6 +138,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedWorkoutsCreateRouteImport
       parentRoute: typeof ProtectedRouteRoute
     }
+    '/api/clerk/webhook': {
+      id: '/api/clerk/webhook'
+      path: '/api/clerk/webhook'
+      fullPath: '/api/clerk/webhook'
+      preLoaderRoute: typeof ApiClerkWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -139,6 +167,7 @@ const ProtectedRouteRouteWithChildren = ProtectedRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ProtectedRouteRoute: ProtectedRouteRouteWithChildren,
+  ApiClerkWebhookRoute: ApiClerkWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
