@@ -7,6 +7,8 @@ import TrainingWeek from "@/components/routes/_protected/home/TrainingWeek";
 import { Suspense } from "react";
 import { Spinner } from "@/components/ui/spinner";
 import { z } from "zod";
+import { useAction } from "convex/react";
+import { Button } from "@/components/ui/button";
 
 const homeSearchSchema = z.object({
   week: z
@@ -40,6 +42,8 @@ function RouteComponent() {
   const { week } = Route.useSearch();
   const navigate = Route.useNavigate();
 
+  const doSomething = useAction(api.strava.activities.list);
+
   return (
     <main className="flex flex-col w-full min-h-screen items-center text-sm lg:text-lg">
       <AppHeader />
@@ -59,6 +63,18 @@ function RouteComponent() {
             }
           />
         </Suspense>
+        <Button
+          onClick={async () => {
+            const something = await doSomething({
+              before_s: Date.now() / 1000,
+              after_s: Date.now() / 1000 - 60 * 60 * 24 * 3,
+              page: 1,
+            });
+            console.log(something);
+          }}
+        >
+          Show Activities!
+        </Button>
       </div>
     </main>
   );

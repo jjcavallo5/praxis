@@ -5,6 +5,7 @@ import {
   distanceBasedWorkoutBlock,
   prescribedWorkout,
 } from "./prescribedWorkout";
+import { activities } from "./strava/activities";
 
 export default defineSchema({
   users: defineTable({
@@ -13,4 +14,5 @@ export default defineSchema({
   timeBasedWorkoutBlock,
   distanceBasedWorkoutBlock,
   prescribedWorkout,
+  activities,
 });
