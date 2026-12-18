@@ -6,6 +6,7 @@ import {
   prescribedWorkout,
 } from "./prescribedWorkout";
 import { activities } from "./strava/activities";
+import { stravaConnections } from "./strava/athletes";
 
 export default defineSchema({
   users: defineTable({
@@ -15,4 +16,5 @@ export default defineSchema({
   distanceBasedWorkoutBlock,
   prescribedWorkout,
   activities,
+  stravaConnections,
 });
