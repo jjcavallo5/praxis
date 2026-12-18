@@ -1,31 +1,60 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type { WebhookEvent } from "@clerk/backend/webhooks";
 import { verifyWebhook } from "@clerk/backend/webhooks";
-import { ConvexHttpClient } from "convex/browser";
 import { api } from "@praxis/api";
+import { Effect, Data } from "effect";
+import { ConvexDatabase, ConvexDatabaseLive } from "@/lib/services/db";
 
-const handler = async (event: WebhookEvent) => {
-  if (event.type === "user.created") {
+class WebhookVerificationError extends Data.TaggedError("WebhookVerificationError")<{
+  cause: unknown;
+}> {}
+
+class UnsupportedEventError extends Data.TaggedError("UnsupportedEventError")<{ event: string }> {}
+
+class NoStravaIdError extends Data.TaggedError("NoStravaIdError")<{}> {}
+
+const verifyRequest = (request: Request) =>
+  Effect.tryPromise({
+    try: () => verifyWebhook(request),
+    catch: (cause) => new WebhookVerificationError({ cause }),
+  });
+
+const parseWebhookData = (eventEffect: Effect.Effect<WebhookEvent, WebhookVerificationError>) =>
+  Effect.gen(function* () {
+    const event = yield* eventEffect;
+    if (event.type !== "user.created")
+      return yield* new UnsupportedEventError({ event: event.type });
     const stravaAthleteId = event.data.external_accounts[0]?.provider_user_id;
     const clerkUserId = event.data.id;
-    if (stravaAthleteId) {
-      const client = new ConvexHttpClient(import.meta.env.VITE_CONVEX_URL!);
-      await client.mutation(api.strava.athletes.register, {
-        stravaAthleteId,
-        clerkUserId,
-      });
-    }
-  }
-};
+    if (!stravaAthleteId) return yield* new NoStravaIdError();
+    return { stravaAthleteId, clerkUserId };
+  });
+
+const register = (
+  parsedData: Effect.Effect<
+    { stravaAthleteId: string; clerkUserId: string },
+    WebhookVerificationError | UnsupportedEventError | NoStravaIdError
+  >,
+) =>
+  Effect.gen(function* () {
+    const { stravaAthleteId, clerkUserId } = yield* parsedData;
+    const db = yield* ConvexDatabase;
+    yield* db.mutation(api.strava.athletes.register, { stravaAthleteId, clerkUserId });
+    return Response.json({ success: true });
+  });
+
+const handler = ({ request }: { request: Request }) =>
+  verifyRequest(request).pipe(
+    parseWebhookData,
+    register,
+    Effect.provide(ConvexDatabaseLive),
+    Effect.runPromise,
+  );
 
 export const Route = createFileRoute("/api/clerk/webhook")({
   server: {
     handlers: {
-      POST: async ({ request }) => {
-        const event = await verifyWebhook(request);
-        handler(event); // Fire and forget
-        return new Response("Success", { status: 200 });
-      },
+      POST: handler,
     },
   },
 });
