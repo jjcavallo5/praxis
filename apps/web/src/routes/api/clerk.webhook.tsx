@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import type { WebhookEvent } from "@clerk/backend/webhooks";
 import { verifyWebhook } from "@clerk/backend/webhooks";
 import { api } from "@praxis/api";
 import { Effect, Data } from "effect";
 import { ConvexDatabase, ConvexDatabaseLive } from "@/lib/services/db";
+import { Strava, StravaLive } from "@/lib/services/strava";
+import { Auth, AuthLive } from "@/lib/services/auth";
 
 class WebhookVerificationError extends Data.TaggedError("WebhookVerificationError")<{
   cause: unknown;
@@ -19,7 +20,7 @@ const verifyRequest = (request: Request) =>
     catch: (cause) => new WebhookVerificationError({ cause }),
   });
 
-const parseWebhookData = (eventEffect: Effect.Effect<WebhookEvent, WebhookVerificationError>) =>
+const parseWebhookData = (eventEffect: ReturnType<typeof verifyRequest>) =>
   Effect.gen(function* () {
     const event = yield* eventEffect;
     if (event.type !== "user.created")
@@ -30,12 +31,17 @@ const parseWebhookData = (eventEffect: Effect.Effect<WebhookEvent, WebhookVerifi
     return { stravaAthleteId, clerkUserId };
   });
 
-const register = (
-  parsedData: Effect.Effect<
-    { stravaAthleteId: string; clerkUserId: string },
-    WebhookVerificationError | UnsupportedEventError | NoStravaIdError
-  >,
-) =>
+const registerStravaWebhook = (parsedData: ReturnType<typeof parseWebhookData>) =>
+  Effect.gen(function* () {
+    const { stravaAthleteId, clerkUserId } = yield* parsedData;
+    const strava = yield* Strava;
+    const auth = yield* Auth;
+    const token = yield* auth.getStravaToken(clerkUserId);
+    const { id } = yield* strava.subscribe(token);
+    return { stravaAthleteId, clerkUserId, stravaWebhookId: id };
+  });
+
+const register = (parsedData: ReturnType<typeof registerStravaWebhook>) =>
   Effect.gen(function* () {
     const db = yield* ConvexDatabase;
     yield* db.mutation(api.strava.athletes.register, yield* parsedData);
@@ -51,14 +57,19 @@ const logErrorAndMap = (message: string) =>
 const handler = ({ request }: { request: Request }) =>
   verifyRequest(request).pipe(
     parseWebhookData,
+    registerStravaWebhook,
     register,
     Effect.catchTags({
       WebhookVerificationError: () => Effect.succeed(new Response("Bad Request", { status: 400 })),
       UnsupportedEventError: () => logErrorAndMap("Unsupported event"),
       NoStravaIdError: () => logErrorAndMap("No strava id"),
       MutationError: () => logErrorAndMap("Failed to write to database"),
+      StravaTokenError: () => logErrorAndMap("Failed to create strava webhook"),
+      StravaSubscriptionError: () => logErrorAndMap("Failed to create strava webhook"),
     }),
     Effect.provide(ConvexDatabaseLive),
+    Effect.provide(AuthLive),
+    Effect.provide(StravaLive),
     Effect.runPromise,
   );
 
