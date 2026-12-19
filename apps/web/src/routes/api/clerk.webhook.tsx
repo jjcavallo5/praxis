@@ -37,9 +37,8 @@ const register = (
   >,
 ) =>
   Effect.gen(function* () {
-    const { stravaAthleteId, clerkUserId } = yield* parsedData;
     const db = yield* ConvexDatabase;
-    yield* db.mutation(api.strava.athletes.register, { stravaAthleteId, clerkUserId });
+    yield* db.mutation(api.strava.athletes.register, yield* parsedData);
     return Response.json({ success: true });
   });
 
