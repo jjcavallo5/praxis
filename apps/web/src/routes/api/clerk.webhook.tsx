@@ -43,10 +43,22 @@ const register = (
     return Response.json({ success: true });
   });
 
+const logErrorAndMap = (message: string) =>
+  Effect.gen(function* () {
+    yield* Effect.logError(message);
+    return Response.json({ success: false });
+  });
+
 const handler = ({ request }: { request: Request }) =>
   verifyRequest(request).pipe(
     parseWebhookData,
     register,
+    Effect.catchTags({
+      WebhookVerificationError: () => Effect.succeed(new Response("Bad Request", { status: 400 })),
+      UnsupportedEventError: () => logErrorAndMap("Unsupported event"),
+      NoStravaIdError: () => logErrorAndMap("No strava id"),
+      MutationError: () => logErrorAndMap("Failed to write to database"),
+    }),
     Effect.provide(ConvexDatabaseLive),
     Effect.runPromise,
   );
