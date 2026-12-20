@@ -156,3 +156,18 @@ export const create = mutation({
   args: activityModel,
   handler: async (ctx, args) => ctx.db.insert("activities", args),
 });
+
+export const upsert = mutation({
+  args: activityModel,
+  handler: async (ctx, args) => {
+    const existing = await ctx.db
+      .query("activities")
+      .withIndex("by_activity_id", (q) => q.eq("stravaActivityId", args.stravaActivityId))
+      .unique();
+    if (!existing) {
+      return ctx.db.insert("activities", args);
+    } else {
+      return ctx.db.patch(existing._id, args);
+    }
+  },
+});
