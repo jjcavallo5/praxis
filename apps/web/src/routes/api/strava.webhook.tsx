@@ -38,13 +38,13 @@ const stravaRequestToActivity = (
   startDate: activity.start_date.getTime(),
   averageSpeedMPS: activity.average_speed,
   maxSpeedMPS: activity.max_speed,
-  averageHeartRate: activity.average_heartrate,
-  maxHeartRate: activity.max_heartrate,
-  sufferScore: activity.suffer_score,
-  averageCadence: activity.average_cadence,
-  averageWatts: activity.average_watts,
-  weightedAverageWatts: activity.weighted_average_watts,
-  maxWatts: activity.max_watts,
+  averageHeartRate: activity.average_heartrate ?? undefined,
+  maxHeartRate: activity.max_heartrate ?? undefined,
+  sufferScore: activity.suffer_score ?? undefined,
+  averageCadence: activity.average_cadence ?? undefined,
+  averageWatts: activity.average_watts ?? undefined,
+  weightedAverageWatts: activity.weighted_average_watts ?? undefined,
+  maxWatts: activity.max_watts ?? undefined,
 });
 
 const upsertActivityHandler = (

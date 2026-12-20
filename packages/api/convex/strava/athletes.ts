@@ -17,7 +17,7 @@ export const register = mutation({
 
     if (existing) return;
 
-    ctx.db.insert("stravaConnections", args);
+    return ctx.db.insert("stravaConnections", args);
   },
 });
 
