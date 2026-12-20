@@ -53,7 +53,21 @@ const createActivityHandler = (activity: typeof StravaActivitySchema.Type, clerk
       stravaRequestToActivity(activity, clerkUserId),
     );
     yield* Effect.logInfo(
-      "Activity recieved",
+      "Activity created",
+      `Strava ID: ${activity.athlete.id}`,
+      `Athlete ID: ${clerkUserId}`,
+    );
+  });
+
+const updateActivityHandler = (activity: typeof StravaActivitySchema.Type, clerkUserId: string) =>
+  Effect.gen(function* () {
+    const db = yield* ConvexDatabase;
+    yield* db.mutation(
+      api.strava.activities.upsert,
+      stravaRequestToActivity(activity, clerkUserId),
+    );
+    yield* Effect.logInfo(
+      "Activity updated",
       `Strava ID: ${activity.athlete.id}`,
       `Athlete ID: ${clerkUserId}`,
     );
@@ -72,6 +86,9 @@ const postHandler = (data: ReturnType<typeof parsePostRequest>) =>
     switch (aspect_type) {
       case "create":
         yield* createActivityHandler(activity, clerkUserId);
+        break;
+      case "update":
+        yield* updateActivityHandler(activity, clerkUserId);
         break;
     }
 
