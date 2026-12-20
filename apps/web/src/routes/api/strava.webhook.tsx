@@ -18,7 +18,9 @@ const WebhookRequestSchema = Schema.Struct({
 });
 
 const parsePostRequest = (req: Request) =>
-  Schema.decodeUnknownEffect(WebhookRequestSchema)(req.json());
+  Effect.promise(() => req.json()).pipe(
+    Effect.flatMap((body) => Schema.decodeUnknownEffect(WebhookRequestSchema)(body)),
+  );
 
 const stravaRequestToActivity = (
   activity: typeof StravaActivitySchema.Type,
