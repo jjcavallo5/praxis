@@ -171,3 +171,15 @@ export const upsert = mutation({
     }
   },
 });
+
+export const deleteActivity = mutation({
+  args: { stravaActivityId: v.number() },
+  handler: async (ctx, args) => {
+    const existing = await ctx.db
+      .query("activities")
+      .withIndex("by_activity_id", (q) => q.eq("stravaActivityId", args.stravaActivityId))
+      .unique();
+    if (!existing) return;
+    return ctx.db.delete(existing._id);
+  },
+});
