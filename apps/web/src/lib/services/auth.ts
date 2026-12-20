@@ -23,12 +23,14 @@ const getClerkId = (stravaAthleteId: number) =>
   });
 
 const getStravaOauthToken = (userId: string) =>
-  Effect.promise(() =>
-    createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY }).users.getUserOauthAccessToken(
-      userId,
-      "custom_strava",
-    ),
-  ).pipe(
+  Effect.tryPromise({
+    try: () =>
+      createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY }).users.getUserOauthAccessToken(
+        userId,
+        "custom_strava",
+      ),
+    catch: () => new StravaTokenError(),
+  }).pipe(
     Effect.map((resp) => resp.data[0]?.token),
     Effect.filterOrFail(Predicate.isNotUndefined, () => new StravaTokenError()),
   );
