@@ -2,8 +2,8 @@ import { Effect, Context, Layer, Data } from "effect";
 import { ConvexHttpClient } from "convex/browser";
 import type { FunctionArgs, FunctionReference, FunctionReturnType } from "convex/server";
 
-class QueryError extends Data.TaggedError("QueryError")<{ cause: unknown }> {}
-class MutationError extends Data.TaggedError("MutationError")<{ cause: unknown }> {}
+export class QueryError extends Data.TaggedError("QueryError")<{ cause: unknown }> {}
+export class MutationError extends Data.TaggedError("MutationError")<{ cause: unknown }> {}
 
 type ConvexDatabaseService = {
   readonly query: <TQuery extends FunctionReference<"query">>(
