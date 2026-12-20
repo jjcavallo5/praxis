@@ -1,9 +1,11 @@
 import { v, ConvexError } from "convex/values";
-import { action } from "../_generated/server";
+import { action, mutation } from "../_generated/server";
 import { getStravaAccessToken } from "./utils";
 import { z } from "zod";
+import { defineTable } from "convex/server";
+import { serverVerification } from "../utils";
 
-const SportTypeSchema = z.enum([
+const SPORT_TYPES = [
   "AlpineSki",
   "BackcountrySki",
   "Badminton",
@@ -60,17 +62,22 @@ const SportTypeSchema = z.enum([
   "Windsurf",
   "Workout",
   "Yoga",
-]);
+] as const;
+
+const SportTypeSchema = z.enum(SPORT_TYPES);
 
 const ActivitySchema = z.object({
   id: z.number(),
   external_id: z.string().optional(),
   upload_id: z.number().optional(),
+  athlete: z.object({
+    id: z.number(),
+  }),
   name: z.string(),
-  distance: z.number().optional(),
-  moving_time: z.number().optional(),
-  elapsed_time: z.number().optional(),
-  total_elevation_gain: z.number().optional(),
+  distance: z.number(),
+  moving_time: z.number(),
+  elapsed_time: z.number(),
+  total_elevation_gain: z.number(),
   elev_high: z.number().optional(),
   elev_low: z.number().optional(),
   sport_type: SportTypeSchema,
@@ -86,12 +93,16 @@ const ActivitySchema = z.object({
     .optional(),
   tags: z.array(z.string()).optional(),
   manual: z.boolean(),
-  average_speed: z.number().optional(),
-  max_speed: z.number().optional(),
+  average_speed: z.number(),
+  max_speed: z.number(),
   kilojoules: z.number().optional(),
   average_watts: z.number().optional(),
   max_watts: z.number().optional(),
   weighted_average_watts: z.number().optional(),
+  average_heartrate: z.number().optional(),
+  max_heartrate: z.number().optional(),
+  average_cadence: z.number().optional(),
+  suffer_score: z.number().optional(),
 });
 
 export const list = action({
@@ -109,6 +120,68 @@ export const list = action({
       throw new ConvexError({ message: `[STRAVA]: Failed to list activities: ${error}` });
     }
 
-    return z.array(ActivitySchema).parse(await resp.json());
+    const body = await resp.json();
+    return z.array(ActivitySchema).parse(body);
+  },
+});
+
+export const SportTypesEnum = v.union(...SPORT_TYPES.map((st) => v.literal(st)));
+
+const activityModel = {
+  athleteId: v.string(),
+  stravaAthleteId: v.number(),
+  stravaActivityId: v.number(),
+  sportType: SportTypesEnum,
+  name: v.string(),
+  manual: v.boolean(),
+  distanceMeters: v.number(),
+  movingTimeS: v.number(),
+  elapsedTimeS: v.number(),
+  startDate: v.number(),
+  averageSpeedMPS: v.number(),
+  maxSpeedMPS: v.number(),
+  averageHeartRate: v.number().optional(),
+  maxHeartRate: v.number().optional(),
+  sufferScore: v.number().optional(),
+  averageCadence: v.number().optional(),
+  averageWatts: v.number().optional(),
+  weightedAverageWatts: v.number().optional(),
+  maxWatts: v.number().optional(),
+};
+
+export const activities = defineTable(activityModel)
+  .index("by_activity_id", ["stravaActivityId"])
+  .index("by_athlete_and_date", ["athleteId", "startDate"]);
+
+export const upsert = mutation({
+  args: { ...activityModel, verifyToken: v.string() },
+  handler: async (ctx, args) => {
+    const { verifyToken, ...fields } = args;
+    serverVerification(verifyToken);
+
+    const existing = await ctx.db
+      .query("activities")
+      .withIndex("by_activity_id", (q) => q.eq("stravaActivityId", args.stravaActivityId))
+      .unique();
+    if (!existing) {
+      return ctx.db.insert("activities", fields);
+    } else {
+      return ctx.db.patch(existing._id, fields);
+    }
+  },
+});
+
+export const deleteActivity = mutation({
+  args: { stravaActivityId: v.number(), verifyToken: v.string() },
+  handler: async (ctx, args) => {
+    const { verifyToken } = args;
+    serverVerification(verifyToken);
+
+    const existing = await ctx.db
+      .query("activities")
+      .withIndex("by_activity_id", (q) => q.eq("stravaActivityId", args.stravaActivityId))
+      .unique();
+    if (!existing) return;
+    return ctx.db.delete(existing._id);
   },
 });

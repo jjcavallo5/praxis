@@ -49,10 +49,13 @@ importers:
         version: 2.10.12
       vite-plus:
         specifier: 'catalog:'
-        version: 1.4.0(@edge-runtime/vm@5.0.0)(@types/node@22.20.1)(@vitest/coverage-v8@5.0.5(@vitest/browser@5.0.5)(vitest@5.0.5))(@vitest/ui@5.0.5(vitest@5.0.5))(esbuild@0.27.0)(jiti@2.7.0)(jsdom@31.0.1)(typescript@6.0.3)
+        version: 1.4.0(@edge-runtime/vm@5.0.0)(@types/node@22.20.1)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5(vitest@5.0.5))(esbuild@0.27.0)(jiti@2.7.0)(jsdom@31.0.1)(typescript@6.0.3)
 
   apps/web:
     dependencies:
+      '@clerk/backend':
+        specifier: ^3.37.0
+        version: 3.37.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@clerk/tanstack-react-start':
         specifier: ^1.7.14
         version: 1.7.14(@tanstack/react-router@1.170.46(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@tanstack/react-start@1.169.4(@voidzero-dev/vite-plus-core@1.4.0(@types/node@22.20.1)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.3))(esbuild@0.27.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rolldown@1.2.19))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -104,6 +107,9 @@ importers:
       date-fns:
         specifier: ^4.4.0
         version: 4.4.0
+      effect:
+        specifier: ^4.2.1
+        version: 4.2.1
       lucide-react:
         specifier: ^0.577.0
         version: 0.577.0(react@19.2.8)
@@ -222,7 +228,7 @@ importers:
         version: 6.0.3
       vitest:
         specifier: 'catalog:'
-        version: 5.0.5(@edge-runtime/vm@5.0.0)(@types/node@22.20.1)(@vitest/browser-preview@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5(vitest@5.0.5))(jsdom@31.0.1)(vite@8.3.5(@types/node@22.20.1)(esbuild@0.27.0)(jiti@2.7.0))
+        version: 5.0.5(@edge-runtime/vm@5.0.0)(@types/node@22.20.1)(@vitest/browser-preview@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(jsdom@31.0.1)(vite@8.3.5(@types/node@22.20.1)(esbuild@0.27.0)(jiti@2.7.0))
 
   packages/oauth-proxy:
     devDependencies:
@@ -324,10 +330,6 @@ packages:
 
   '@blazediff/core@1.10.0':
     resolution: {integrity: sha512-AOQff0zgR7cGsZL+4E7hVkmujoPUpm0J9xzWGWZj5wCjd3gmxESXAPfKyuzs93VdpQNFhHlBhfOjrcZ+XTERtQ==}
-
-  '@clerk/backend@3.30.0':
-    resolution: {integrity: sha512-3VeYOs0awboLZ3oK0zp3hY9xFVQYd4Yt4FrYmP5jun1Im36v7cyteZgDd1bG2YfYWM1ETKkRymxU2v1rQNMwnA==}
-    engines: {node: '>=20.9.0'}
 
   '@clerk/backend@3.37.0':
     resolution: {integrity: sha512-XrC1mU6YpTd/GR/0wC80x8Z+WSFqdmo2mysIWe5OS4pdXH3U+l/PrCTdLNKp2ffATg+vAeOX19epeqtr+xJWjA==}
@@ -2911,6 +2913,9 @@ packages:
   ee-first@1.1.1:
     resolution: {integrity: sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow==}
 
+  effect@4.2.1:
+    resolution: {integrity: sha512-8iAVVp7ERkoZ/UnvdLryTMv84qJZTdcBHDJgKuPWsfZNrIvcE+otuWtFeEXvobvCmJqoJ++V18Va7ZjNbF2+xw==}
+
   electron-to-chromium@1.5.422:
     resolution: {integrity: sha512-UvA/32XqrLDdZSn7Jllo1AYNcWji/G0d5M0GTViE7KoGBiMunw3a34Sb2KO4ZZyrSEhqsxFoVhWWJshdyfKqJA==}
 
@@ -4208,14 +4213,6 @@ snapshots:
 
   '@blazediff/core@1.10.0': {}
 
-  '@clerk/backend@3.30.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
-    dependencies:
-      '@clerk/shared': 4.46.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      standardwebhooks: 1.1.1
-    transitivePeerDependencies:
-      - react
-      - react-dom
-
   '@clerk/backend@3.37.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@clerk/shared': 4.53.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -4252,7 +4249,7 @@ snapshots:
 
   '@clerk/tanstack-react-start@1.7.14(@tanstack/react-router@1.170.46(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@tanstack/react-start@1.169.4(@voidzero-dev/vite-plus-core@1.4.0(@types/node@22.20.1)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.3))(esbuild@0.27.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rolldown@1.2.19))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
-      '@clerk/backend': 3.30.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@clerk/backend': 3.37.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@clerk/react': 6.18.9(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@clerk/shared': 4.46.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@tanstack/react-router': 1.170.46(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -6214,7 +6211,7 @@ snapshots:
       '@testing-library/dom': 10.4.2
       '@testing-library/user-event': 14.6.8(@testing-library/dom@10.4.2)
       '@vitest/browser': 5.0.5(vite@8.3.5(@types/node@22.20.1)(esbuild@0.27.0)(jiti@2.7.0))(vitest@5.0.5)
-      vitest: 5.0.5(@edge-runtime/vm@5.0.0)(@types/node@22.20.1)(@vitest/browser-preview@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(jsdom@31.0.1)(vite@8.3.5(@types/node@22.20.1)(esbuild@0.27.0)(jiti@2.7.0))
+      vitest: 5.0.5(@edge-runtime/vm@5.0.0)(@types/node@22.20.1)(@vitest/browser-preview@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5(vitest@5.0.5))(jsdom@31.0.1)(vite@8.3.5(@types/node@22.20.1)(esbuild@0.27.0)(jiti@2.7.0))
     transitivePeerDependencies:
       - bufferutil
       - msw
@@ -6250,7 +6247,7 @@ snapshots:
       pngjs: 7.0.0
       sirv: 3.0.2
       tinyrainbow: 3.2.0
-      vitest: 5.0.5(@edge-runtime/vm@5.0.0)(@types/node@22.20.1)(@vitest/browser-preview@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(jsdom@31.0.1)(vite@8.3.5(@types/node@22.20.1)(esbuild@0.27.0)(jiti@2.7.0))
+      vitest: 5.0.5(@edge-runtime/vm@5.0.0)(@types/node@22.20.1)(@vitest/browser-preview@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5(vitest@5.0.5))(jsdom@31.0.1)(vite@8.3.5(@types/node@22.20.1)(esbuild@0.27.0)(jiti@2.7.0))
       ws: 8.22.0
     transitivePeerDependencies:
       - bufferutil
@@ -6606,6 +6603,8 @@ snapshots:
       gopd: 1.2.0
 
   ee-first@1.1.1: {}
+
+  effect@4.2.1: {}
 
   electron-to-chromium@1.5.422: {}
 
@@ -7877,6 +7876,7 @@ snapshots:
       jsdom: 31.0.1
     transitivePeerDependencies:
       - msw
+    optional: true
 
   vitest@5.0.5(@edge-runtime/vm@5.0.0)(@types/node@22.20.1)(@vitest/browser-preview@5.0.5)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(jsdom@31.0.1)(vite@8.3.5(@types/node@22.20.1)(esbuild@0.27.0)(jiti@2.7.0)):
     dependencies:
@@ -7903,7 +7903,6 @@ snapshots:
       jsdom: 31.0.1
     transitivePeerDependencies:
       - msw
-    optional: true
 
   w3c-xmlserializer@6.0.0:
     dependencies:

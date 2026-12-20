@@ -14,6 +14,8 @@ import { Route as ProtectedRouteRouteImport } from './routes/_protected/route'
 import { Route as ProtectedHomeRouteImport } from './routes/_protected/home'
 import { Route as ProtectedWorkoutsWorkoutIdRouteImport } from './routes/_protected/workouts/$workoutId'
 import { Route as ProtectedWorkoutsCreateRouteImport } from './routes/_protected/workouts/create'
+import { Route as ApiClerkWebhookRouteImport } from './routes/api/clerk.webhook'
+import { Route as ApiStravaWebhookRouteImport } from './routes/api/strava.webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,18 +42,32 @@ const ProtectedWorkoutsCreateRoute = ProtectedWorkoutsCreateRouteImport.update({
   path: '/workouts/create',
   getParentRoute: () => ProtectedRouteRoute,
 } as any)
+const ApiClerkWebhookRoute = ApiClerkWebhookRouteImport.update({
+  id: '/api/clerk/webhook',
+  path: '/api/clerk/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStravaWebhookRoute = ApiStravaWebhookRouteImport.update({
+  id: '/api/strava/webhook',
+  path: '/api/strava/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/home': typeof ProtectedHomeRoute
   '/workouts/$workoutId': typeof ProtectedWorkoutsWorkoutIdRoute
   '/workouts/create': typeof ProtectedWorkoutsCreateRoute
+  '/api/clerk/webhook': typeof ApiClerkWebhookRoute
+  '/api/strava/webhook': typeof ApiStravaWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/home': typeof ProtectedHomeRoute
   '/workouts/$workoutId': typeof ProtectedWorkoutsWorkoutIdRoute
   '/workouts/create': typeof ProtectedWorkoutsCreateRoute
+  '/api/clerk/webhook': typeof ApiClerkWebhookRoute
+  '/api/strava/webhook': typeof ApiStravaWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -60,12 +76,26 @@ export interface FileRoutesById {
   '/_protected/home': typeof ProtectedHomeRoute
   '/_protected/workouts/$workoutId': typeof ProtectedWorkoutsWorkoutIdRoute
   '/_protected/workouts/create': typeof ProtectedWorkoutsCreateRoute
+  '/api/clerk/webhook': typeof ApiClerkWebhookRoute
+  '/api/strava/webhook': typeof ApiStravaWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/home' | '/workouts/$workoutId' | '/workouts/create'
+  fullPaths:
+    | '/'
+    | '/home'
+    | '/workouts/$workoutId'
+    | '/workouts/create'
+    | '/api/clerk/webhook'
+    | '/api/strava/webhook'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/home' | '/workouts/$workoutId' | '/workouts/create'
+  to:
+    | '/'
+    | '/home'
+    | '/workouts/$workoutId'
+    | '/workouts/create'
+    | '/api/clerk/webhook'
+    | '/api/strava/webhook'
   id:
     | '__root__'
     | '/'
@@ -73,11 +103,15 @@ export interface FileRouteTypes {
     | '/_protected/home'
     | '/_protected/workouts/$workoutId'
     | '/_protected/workouts/create'
+    | '/api/clerk/webhook'
+    | '/api/strava/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ProtectedRouteRoute: typeof ProtectedRouteRouteWithChildren
+  ApiClerkWebhookRoute: typeof ApiClerkWebhookRoute
+  ApiStravaWebhookRoute: typeof ApiStravaWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -117,6 +151,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedWorkoutsCreateRouteImport
       parentRoute: typeof ProtectedRouteRoute
     }
+    '/api/clerk/webhook': {
+      id: '/api/clerk/webhook'
+      path: '/api/clerk/webhook'
+      fullPath: '/api/clerk/webhook'
+      preLoaderRoute: typeof ApiClerkWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/strava/webhook': {
+      id: '/api/strava/webhook'
+      path: '/api/strava/webhook'
+      fullPath: '/api/strava/webhook'
+      preLoaderRoute: typeof ApiStravaWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -139,6 +187,8 @@ const ProtectedRouteRouteWithChildren = ProtectedRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ProtectedRouteRoute: ProtectedRouteRouteWithChildren,
+  ApiClerkWebhookRoute: ApiClerkWebhookRoute,
+  ApiStravaWebhookRoute: ApiStravaWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

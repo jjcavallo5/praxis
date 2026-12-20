@@ -11,3 +11,8 @@ export const getUserId = async (
   }
   return user.subject;
 };
+
+export const serverVerification = (verifyToken: string) => {
+  if (verifyToken !== process.env.STRAVA_VERIFY_TOKEN)
+    throw new ConvexError({ message: "Unauthorized" });
+};
