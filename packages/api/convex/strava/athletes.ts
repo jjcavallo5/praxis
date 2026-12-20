@@ -9,7 +9,16 @@ export const stravaConnections = defineTable({
 
 export const register = mutation({
   args: { clerkUserId: v.string(), stravaAthleteId: v.string() },
-  handler: (ctx, args) => ctx.db.insert("stravaConnections", args),
+  handler: async (ctx, args) => {
+    const existing = await ctx.db
+      .query("stravaConnections")
+      .withIndex("by_strava_id", (q) => q.eq("stravaAthleteId", args.stravaAthleteId))
+      .unique();
+
+    if (existing) return;
+
+    ctx.db.insert("stravaConnections", args);
+  },
 });
 
 export const get = query({
