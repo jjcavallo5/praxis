@@ -3,8 +3,6 @@ import { verifyWebhook } from "@clerk/backend/webhooks";
 import { api } from "@praxis/api";
 import { Effect, Data } from "effect";
 import { ConvexDatabase, ConvexDatabaseLive } from "@/lib/services/db";
-import { Strava, StravaLive } from "@/lib/services/strava";
-import { Auth, AuthLive } from "@/lib/services/auth";
 
 class WebhookVerificationError extends Data.TaggedError("WebhookVerificationError")<{
   cause: unknown;
