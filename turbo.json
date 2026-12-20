@@ -2,7 +2,12 @@
   "$schema": "https://turborepo.dev/schema.json",
   "tasks": {
     "build": {
-      "env": ["VITE_CONVEX_URL", "CLERK_SECRET_KEY", "VITE_CLERK_PUBLISHABLE_KEY", "STRAVA_VERIFY_TOKEN"],
+      "env": [
+        "VITE_CONVEX_URL",
+        "CLERK_SECRET_KEY",
+        "VITE_CLERK_PUBLISHABLE_KEY",
+        "STRAVA_VERIFY_TOKEN"
+      ],
       "outputs": ["dist/**"]
     },
     "check": {
