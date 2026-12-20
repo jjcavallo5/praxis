@@ -1,9 +1,8 @@
 import { v, ConvexError } from "convex/values";
-import { action, internalAction, internalMutation } from "../_generated/server";
+import { action, mutation } from "../_generated/server";
 import { getStravaAccessToken } from "./utils";
 import { z } from "zod";
 import { defineTable } from "convex/server";
-import { internal } from "../_generated/api";
 
 const SPORT_TYPES = [
   "AlpineSki",
@@ -153,50 +152,7 @@ export const activities = defineTable(activityModel)
   .index("by_activity_id", ["stravaActivityId"])
   .index("by_athlete_and_date", ["athleteId", "startDate"]);
 
-export const storeActivityInDb = internalMutation({
+export const create = mutation({
   args: activityModel,
   handler: async (ctx, args) => ctx.db.insert("activities", args),
-});
-
-export const storeActivity = internalAction({
-  args: { stravaActivityId: v.number() },
-  handler: async (ctx, args) => {
-    const token = await getStravaAccessToken(ctx);
-
-    // 1. Get activity from strava
-    const resp = await fetch(
-      `https://www.strava.com/api/v3/athlete/activities/${args.stravaActivityId}`,
-      { headers: { Authorization: `Bearer ${token}` } },
-    );
-    if (!resp.ok) {
-      const error = await resp.text();
-      throw new ConvexError({
-        message: `[STRAVA]: Failed to get activity ${args.stravaActivityId}: ${error}`,
-      });
-    }
-    const activity = ActivitySchema.parse(await resp.json());
-
-    // 2. Store in DB
-    ctx.runMutation(internal.strava.activities.storeActivityInDb, {
-      athleteId: "something", // TODO!!!!!!!!!!!!!!!!!!!!!!!!!
-      stravaAthleteId: activity.athlete.id,
-      stravaActivityId: activity.id,
-      sportType: activity.sport_type,
-      name: activity.name,
-      manual: activity.manual,
-      distanceMeters: activity.distance,
-      movingTimeS: activity.moving_time,
-      elapsedTimeS: activity.elapsed_time,
-      startDate: activity.start_date * 1000,
-      averageSpeedMPS: activity.average_speed,
-      maxSpeedMPS: activity.max_speed,
-      averageHeartRate: activity.average_heartrate,
-      maxHeartRate: activity.max_heartrate,
-      sufferScore: activity.suffer_score,
-      averageCadence: activity.average_cadence,
-      averageWatts: activity.average_watts,
-      weightedAverageWatts: activity.weighted_average_watts,
-      maxWatts: activity.max_watts,
-    });
-  },
 });
