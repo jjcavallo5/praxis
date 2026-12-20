@@ -21,12 +21,15 @@ const verifyRequest = (request: Request) =>
 const parseWebhookData = (eventEffect: ReturnType<typeof verifyRequest>) =>
   Effect.gen(function* () {
     const event = yield* eventEffect;
-    if (event.type !== "user.created")
+    if (event.type !== "user.created" && event.type !== "user.updated")
       return yield* new UnsupportedEventError({ event: event.type });
-    const stravaAthleteId = event.data.external_accounts[0]?.provider_user_id;
-    const clerkUserId = event.data.id;
+
+    const stravaAthleteId = event.data.external_accounts.find(
+      (acct) => acct.provider === "custom_strava",
+    )?.provider_user_id;
     if (!stravaAthleteId) return yield* new NoStravaIdError();
-    return { stravaAthleteId, clerkUserId };
+
+    return { stravaAthleteId, clerkUserId: event.data.id };
   });
 
 const register = (parsedData: ReturnType<typeof parseWebhookData>) =>
