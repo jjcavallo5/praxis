@@ -45,8 +45,14 @@ const stravaRequestToActivity = (
   maxWatts: activity.max_watts,
 });
 
-const createActivityHandler = (activity: typeof StravaActivitySchema.Type, clerkUserId: string) =>
+const createActivityHandler = (
+  stravaToken: string,
+  stravaActivityId: number,
+  clerkUserId: string,
+) =>
   Effect.gen(function* () {
+    const strava = yield* Strava;
+    const activity = yield* strava.getActivity(stravaToken, stravaActivityId);
     const db = yield* ConvexDatabase;
     yield* db.mutation(
       api.strava.activities.create,
@@ -59,8 +65,14 @@ const createActivityHandler = (activity: typeof StravaActivitySchema.Type, clerk
     );
   });
 
-const updateActivityHandler = (activity: typeof StravaActivitySchema.Type, clerkUserId: string) =>
+const updateActivityHandler = (
+  stravaToken: string,
+  stravaActivityId: number,
+  clerkUserId: string,
+) =>
   Effect.gen(function* () {
+    const strava = yield* Strava;
+    const activity = yield* strava.getActivity(stravaToken, stravaActivityId);
     const db = yield* ConvexDatabase;
     yield* db.mutation(
       api.strava.activities.upsert,
@@ -73,6 +85,17 @@ const updateActivityHandler = (activity: typeof StravaActivitySchema.Type, clerk
     );
   });
 
+const deleteActivityHandler = (stravaActivityId: number, clerkUserId: string) =>
+  Effect.gen(function* () {
+    const db = yield* ConvexDatabase;
+    yield* db.mutation(api.strava.activities.deleteActivity, { stravaActivityId });
+    yield* Effect.logInfo(
+      "Activity deleted",
+      `Strava ID: ${stravaActivityId}`,
+      `Athlete ID: ${clerkUserId}`,
+    );
+  });
+
 const postHandler = (data: ReturnType<typeof parsePostRequest>) =>
   Effect.gen(function* () {
     const { owner_id, object_id, object_type, aspect_type } = yield* data;
@@ -80,15 +103,16 @@ const postHandler = (data: ReturnType<typeof parsePostRequest>) =>
 
     const auth = yield* Auth;
     const { stravaToken, clerkUserId } = yield* auth.getStravaToken(owner_id);
-    const strava = yield* Strava;
-    const activity = yield* strava.getActivity(stravaToken, object_id);
 
     switch (aspect_type) {
       case "create":
-        yield* createActivityHandler(activity, clerkUserId);
+        yield* createActivityHandler(stravaToken, object_id, clerkUserId);
         break;
       case "update":
-        yield* updateActivityHandler(activity, clerkUserId);
+        yield* updateActivityHandler(stravaToken, object_id, clerkUserId);
+        break;
+      case "delete":
+        yield* deleteActivityHandler(object_id, clerkUserId);
         break;
     }
 
