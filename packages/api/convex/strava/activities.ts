@@ -3,6 +3,7 @@ import { action, mutation } from "../_generated/server";
 import { getStravaAccessToken } from "./utils";
 import { z } from "zod";
 import { defineTable } from "convex/server";
+import { serverVerification } from "../utils";
 
 const SPORT_TYPES = [
   "AlpineSki",
@@ -155,14 +156,17 @@ export const activities = defineTable(activityModel)
 export const upsert = mutation({
   args: { ...activityModel, verifyToken: v.string() },
   handler: async (ctx, args) => {
+    const { verifyToken, ...fields } = args;
+    serverVerification(verifyToken);
+
     const existing = await ctx.db
       .query("activities")
       .withIndex("by_activity_id", (q) => q.eq("stravaActivityId", args.stravaActivityId))
       .unique();
     if (!existing) {
-      return ctx.db.insert("activities", args);
+      return ctx.db.insert("activities", fields);
     } else {
-      return ctx.db.patch(existing._id, args);
+      return ctx.db.patch(existing._id, fields);
     }
   },
 });
@@ -170,6 +174,9 @@ export const upsert = mutation({
 export const deleteActivity = mutation({
   args: { stravaActivityId: v.number(), verifyToken: v.string() },
   handler: async (ctx, args) => {
+    const { verifyToken } = args;
+    serverVerification(verifyToken);
+
     const existing = await ctx.db
       .query("activities")
       .withIndex("by_activity_id", (q) => q.eq("stravaActivityId", args.stravaActivityId))

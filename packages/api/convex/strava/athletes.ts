@@ -1,6 +1,7 @@
 import { defineTable } from "convex/server";
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "../_generated/server";
+import { serverVerification } from "../utils";
 
 export const stravaConnections = defineTable({
   clerkUserId: v.string(),
@@ -10,6 +11,9 @@ export const stravaConnections = defineTable({
 export const register = mutation({
   args: { clerkUserId: v.string(), stravaAthleteId: v.string(), verifyToken: v.string() },
   handler: async (ctx, args) => {
+    const { verifyToken, ...fields } = args;
+    serverVerification(verifyToken);
+
     const existing = await ctx.db
       .query("stravaConnections")
       .withIndex("by_strava_id", (q) => q.eq("stravaAthleteId", args.stravaAthleteId))
@@ -17,13 +21,15 @@ export const register = mutation({
 
     if (existing) return;
 
-    return ctx.db.insert("stravaConnections", args);
+    return ctx.db.insert("stravaConnections", fields);
   },
 });
 
 export const get = query({
   args: { stravaAthleteId: v.string(), verifyToken: v.string() },
   handler: async (ctx, args) => {
+    serverVerification(args.verifyToken);
+
     const connection = await ctx.db
       .query("stravaConnections")
       .withIndex("by_strava_id", (q) => q.eq("stravaAthleteId", args.stravaAthleteId))

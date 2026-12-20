@@ -21,7 +21,7 @@ const getActivity = (token: string, activityId: number) =>
     }),
   ).pipe(
     Effect.flatMap((resp) => Effect.promise(() => resp.json())),
-    Schema.decodeUnknownEffect(StravaActivitySchema),
+    Effect.flatMap((body) => Schema.decodeUnknownEffect(StravaActivitySchema)(body)),
     Effect.catchTag("SchemaError", (cause) => new StravaGetActivityError({ cause })),
   );
 
