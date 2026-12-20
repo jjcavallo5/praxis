@@ -152,11 +152,6 @@ export const activities = defineTable(activityModel)
   .index("by_activity_id", ["stravaActivityId"])
   .index("by_athlete_and_date", ["athleteId", "startDate"]);
 
-export const create = mutation({
-  args: activityModel,
-  handler: async (ctx, args) => ctx.db.insert("activities", args),
-});
-
 export const upsert = mutation({
   args: activityModel,
   handler: async (ctx, args) => {

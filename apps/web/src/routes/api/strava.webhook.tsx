@@ -25,7 +25,7 @@ const parsePostRequest = (req: Request) =>
 const stravaRequestToActivity = (
   activity: typeof StravaActivitySchema.Type,
   clerkUserId: string,
-): FunctionArgs<typeof api.strava.activities.create> => ({
+): FunctionArgs<typeof api.strava.activities.upsert> => ({
   athleteId: clerkUserId,
   stravaAthleteId: activity.athlete.id,
   stravaActivityId: activity.id,
@@ -47,27 +47,7 @@ const stravaRequestToActivity = (
   maxWatts: activity.max_watts,
 });
 
-const createActivityHandler = (
-  stravaToken: string,
-  stravaActivityId: number,
-  clerkUserId: string,
-) =>
-  Effect.gen(function* () {
-    const strava = yield* Strava;
-    const activity = yield* strava.getActivity(stravaToken, stravaActivityId);
-    const db = yield* ConvexDatabase;
-    yield* db.mutation(
-      api.strava.activities.create,
-      stravaRequestToActivity(activity, clerkUserId),
-    );
-    yield* Effect.logInfo(
-      "Activity created",
-      `Strava ID: ${activity.athlete.id}`,
-      `Athlete ID: ${clerkUserId}`,
-    );
-  });
-
-const updateActivityHandler = (
+const upsertActivityHandler = (
   stravaToken: string,
   stravaActivityId: number,
   clerkUserId: string,
@@ -108,10 +88,10 @@ const postHandler = (data: ReturnType<typeof parsePostRequest>) =>
 
     switch (aspect_type) {
       case "create":
-        yield* createActivityHandler(stravaToken, object_id, clerkUserId);
+        yield* upsertActivityHandler(stravaToken, object_id, clerkUserId);
         break;
       case "update":
-        yield* updateActivityHandler(stravaToken, object_id, clerkUserId);
+        yield* upsertActivityHandler(stravaToken, object_id, clerkUserId);
         break;
       case "delete":
         yield* deleteActivityHandler(object_id, clerkUserId);
