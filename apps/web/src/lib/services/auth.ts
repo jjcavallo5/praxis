@@ -19,6 +19,7 @@ const getClerkId = (stravaAthleteId: number) =>
     const db = yield* ConvexDatabase;
     return yield* db.query(api.strava.athletes.get, {
       stravaAthleteId: stravaAthleteId.toString(),
+      verifyToken: process.env.STRAVA_VERIFY_TOKEN!,
     });
   });
 

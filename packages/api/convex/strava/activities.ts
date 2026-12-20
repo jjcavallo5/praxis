@@ -153,7 +153,7 @@ export const activities = defineTable(activityModel)
   .index("by_athlete_and_date", ["athleteId", "startDate"]);
 
 export const upsert = mutation({
-  args: activityModel,
+  args: { ...activityModel, verifyToken: v.string() },
   handler: async (ctx, args) => {
     const existing = await ctx.db
       .query("activities")
@@ -168,7 +168,7 @@ export const upsert = mutation({
 });
 
 export const deleteActivity = mutation({
-  args: { stravaActivityId: v.number() },
+  args: { stravaActivityId: v.number(), verifyToken: v.string() },
   handler: async (ctx, args) => {
     const existing = await ctx.db
       .query("activities")

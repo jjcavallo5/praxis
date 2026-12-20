@@ -45,6 +45,7 @@ const stravaRequestToActivity = (
   averageWatts: activity.average_watts ?? undefined,
   weightedAverageWatts: activity.weighted_average_watts ?? undefined,
   maxWatts: activity.max_watts ?? undefined,
+  verifyToken: process.env.STRAVA_VERIFY_TOKEN!,
 });
 
 const upsertActivityHandler = (
@@ -70,7 +71,10 @@ const upsertActivityHandler = (
 const deleteActivityHandler = (stravaActivityId: number, clerkUserId: string) =>
   Effect.gen(function* () {
     const db = yield* ConvexDatabase;
-    yield* db.mutation(api.strava.activities.deleteActivity, { stravaActivityId });
+    yield* db.mutation(api.strava.activities.deleteActivity, {
+      stravaActivityId,
+      verifyToken: process.env.STRAVA_VERIFY_TOKEN!,
+    });
     yield* Effect.logInfo(
       "Activity deleted",
       `Strava ID: ${stravaActivityId}`,

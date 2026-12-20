@@ -35,7 +35,11 @@ const parseWebhookData = (eventEffect: ReturnType<typeof verifyRequest>) =>
 const register = (parsedData: ReturnType<typeof parseWebhookData>) =>
   Effect.gen(function* () {
     const db = yield* ConvexDatabase;
-    yield* db.mutation(api.strava.athletes.register, yield* parsedData);
+    const args = yield* parsedData;
+    yield* db.mutation(api.strava.athletes.register, {
+      ...args,
+      verifyToken: process.env.STRAVA_VERIFY_TOKEN!,
+    });
     return Response.json({ success: true });
   });
 
