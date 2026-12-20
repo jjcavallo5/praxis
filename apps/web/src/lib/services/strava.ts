@@ -16,7 +16,7 @@ export class Strava extends Context.Service<Strava, StravaService>()("Strava") {
 
 const getActivity = (token: string, activityId: number) =>
   Effect.promise(() =>
-    fetch(`https://www.strava.com/api/v3/athlete/activities/${activityId}`, {
+    fetch(`https://www.strava.com/api/v3/activities/${activityId}`, {
       headers: { Authorization: `Bearer ${token}` },
     }),
   ).pipe(
