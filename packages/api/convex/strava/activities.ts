@@ -4,7 +4,7 @@ import { getStravaAccessToken } from "./utils";
 import { z } from "zod";
 import { defineTable } from "convex/server";
 import { getUserId, groupByDay, serverVerification } from "../utils";
-import { deserializeDate, getWeek } from "../..";
+import { deserializeDate } from "../..";
 
 const SPORT_TYPES = [
   "AlpineSki",

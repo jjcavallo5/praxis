@@ -18,13 +18,21 @@ const TrainingWeek = ({ className, dateBase, setDateBase }: TrainingWeekProps) =
     convexQuery(api.prescribedWorkout.listForWeek, { serializedDate: serializeDate(dateBase) }),
   );
 
-  const dailyMileage = getDailyMileage(workouts);
-  const weekTotal = dailyMileage.reduce((acc, curr) => acc + curr, 0);
+  const { data: completed } = useSuspenseQuery(
+    convexQuery(api.strava.activities.listForWeek, { serializedDate: serializeDate(dateBase) }),
+  );
 
-  const getBarHeightForIndex = (idx: number) => {
-    const maxDay = Math.max(...dailyMileage);
+  const prescribedDailyMileage = getDailyMileage(workouts, (w) => w.totalDistanceMeters);
+  const prescribedWeekTotal = prescribedDailyMileage.reduce((acc, curr) => acc + curr, 0);
+
+  const completedDailyMileage = getDailyMileage(completed, (c) => c.distanceMeters);
+  const completedWeekTotal = completedDailyMileage.reduce((acc, curr) => acc + curr, 0);
+
+  const getBarHeightForIndex = (idx: number, variant: "completed" | "prescribed") => {
+    const maxDay = Math.max(...prescribedDailyMileage, ...completedDailyMileage);
     if (maxDay === 0) return "0%";
-    const todaysMileage = dailyMileage[idx];
+    const todaysMileage =
+      variant === "completed" ? completedDailyMileage[idx] : prescribedDailyMileage[idx];
     if (todaysMileage === undefined) return "0%";
     const heightPercent = (todaysMileage / maxDay) * 100;
     return `${heightPercent.toFixed(0)}%`;
@@ -45,7 +53,7 @@ const TrainingWeek = ({ className, dateBase, setDateBase }: TrainingWeekProps) =
             serializedDate={datesForWeek[idx]!}
             workouts={dayWorkouts}
             barStyle={{
-              height: getBarHeightForIndex(idx),
+              height: getBarHeightForIndex(idx, "prescribed"),
             }}
           />
         ))}
@@ -64,7 +72,9 @@ const TrainingWeek = ({ className, dateBase, setDateBase }: TrainingWeekProps) =
         </p>
         <div className="flex flex-row">
           <p className="text-muted-foreground text-sm">Total:</p>
-          <p className="font-bold text-sm ml-2">{metersToMiles(weekTotal)}</p>
+          <p className="font-bold text-sm ml-2">
+            {metersToMiles(completedWeekTotal)} / {metersToMiles(prescribedWeekTotal)}
+          </p>
         </div>
       </div>
     </div>

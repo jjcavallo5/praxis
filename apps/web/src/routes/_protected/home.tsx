@@ -26,12 +26,18 @@ export const Route = createFileRoute("/_protected/home")({
   validateSearch: homeSearchSchema,
   beforeLoad: () => authStateFn(),
   loaderDeps: ({ search }) => ({ week: search.week }),
-  loader: ({ context, deps }) =>
+  loader: ({ context, deps }) => {
     context.queryClient.query(
       convexQuery(api.prescribedWorkout.listForWeek, {
         serializedDate: deps.week ?? serializeDate(),
       }),
-    ),
+    );
+    context.queryClient.query(
+      convexQuery(api.strava.activities.listForWeek, {
+        serializedDate: deps.week ?? serializeDate(),
+      }),
+    );
+  },
   component: RouteComponent,
 });
 

@@ -27,10 +27,9 @@ export const toTitleCase = (str: string): string => {
   return str.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase());
 };
 
-export const getDailyMileage = (
-  workoutsByDay: FunctionReturnType<typeof api.prescribedWorkout.listForDate>[],
+export const getDailyMileage = <T>(
+  workoutsByDay: T[][],
+  getDistance: (w: T) => number | undefined,
 ) => {
-  return workoutsByDay.map((day) =>
-    day.reduce((acc, curr) => acc + (curr.totalDistanceMeters ?? 0), 0.0),
-  );
+  return workoutsByDay.map((day) => day.reduce((acc, curr) => acc + (getDistance(curr) ?? 0), 0.0));
 };
