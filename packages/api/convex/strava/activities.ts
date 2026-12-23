@@ -1,9 +1,10 @@
 import { v, ConvexError } from "convex/values";
-import { action, mutation } from "../_generated/server";
+import { action, mutation, query } from "../_generated/server";
 import { getStravaAccessToken } from "./utils";
 import { z } from "zod";
 import { defineTable } from "convex/server";
-import { serverVerification } from "../utils";
+import { getUserId, groupByDay, serverVerification } from "../utils";
+import { deserializeDate, getWeek } from "../..";
 
 const SPORT_TYPES = [
   "AlpineSki",
@@ -183,5 +184,33 @@ export const deleteActivity = mutation({
       .unique();
     if (!existing) return;
     return ctx.db.delete(existing._id);
+  },
+});
+
+export const listForWeek = query({
+  args: { serializedDate: v.string() },
+  handler: async (ctx, args) => {
+    const userId = await getUserId(ctx);
+
+    const start = new Date(deserializeDate(args.serializedDate));
+    const diff = start.getDay() === 0 ? -6 : 1 - start.getDay();
+    start.setDate(start.getDate() + diff);
+    start.setHours(0, 0, 0, 0);
+    const monday = start.getTime();
+
+    const end = new Date(deserializeDate(args.serializedDate));
+    const ediff = end.getDay() === 0 ? 0 : 7 - end.getDay();
+    end.setDate(end.getDate() + ediff);
+    end.setHours(23, 59, 59, 999);
+    const sunday = end.getTime();
+
+    const activities = await ctx.db
+      .query("activities")
+      .withIndex("by_athlete_and_date", (q) => q.eq("athleteId", userId))
+      .filter((q) => q.gte(q.field("startDate"), monday))
+      .filter((q) => q.lte(q.field("startDate"), sunday))
+      .collect();
+
+    return groupByDay(activities.map((a) => ({ ...a, dateMs: a.startDate })));
   },
 });
