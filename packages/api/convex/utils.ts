@@ -16,3 +16,8 @@ export const serverVerification = (verifyToken: string) => {
   if (verifyToken !== process.env.STRAVA_VERIFY_TOKEN)
     throw new ConvexError({ message: "Unauthorized" });
 };
+
+export const groupByDay = <T extends { dateMs: number }>(objects: T[]) =>
+  Array.from(
+    Map.groupBy(objects, (item) => new Date(item.dateMs).toISOString().slice(0, 10)).values(),
+  );
