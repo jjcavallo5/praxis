@@ -4,6 +4,7 @@ import { convexQuery } from "@convex-dev/react-query";
 import { api, deserializeDate, getWeek, serializeDate } from "@praxis/api";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import WeekControls from "./WeekControls";
+import { CheckCircle, CircleAlert } from "lucide-react";
 
 type TrainingWeekProps = {
   className?: string;
@@ -27,6 +28,30 @@ const TrainingWeek = ({ className, dateBase, setDateBase }: TrainingWeekProps) =
 
   const completedDailyMileage = getDailyMileage(completed, (c) => c.distanceMeters);
   const completedWeekTotal = completedDailyMileage.reduce((acc, curr) => acc + curr, 0);
+
+  const getCompleteStatus = (prescribed: number, completed: number) => {
+    if (completed === 0) return "incomplete";
+    if (prescribed === 0 && completed === 0) return "completed";
+    if (prescribed === 0) return "incorrect";
+
+    const ratio = completed / prescribed;
+    if (ratio < 0.9 || ratio > 1.1) return "incorrect";
+    if (ratio < 0.95 || ratio > 1.05) return "partial";
+    return "completed";
+  };
+
+  const getCompletedBarColor = (status: ReturnType<typeof getCompleteStatus>) => {
+    switch (status) {
+      case "incomplete":
+        return "bg-gray-500";
+      case "incorrect":
+        return "bg-red-500";
+      case "partial":
+        return "bg-yellow-300";
+      default:
+        return "bg-green-500";
+    }
+  };
 
   const getBarHeightForIndex = (idx: number, variant: "completed" | "prescribed") => {
     const maxDay = Math.max(...prescribedDailyMileage, ...completedDailyMileage);
@@ -58,6 +83,18 @@ const TrainingWeek = ({ className, dateBase, setDateBase }: TrainingWeekProps) =
               <p className="text-muted-foreground text-xs text-center">Rest Day</p>
             )}
 
+            <div className="flex items-center justify-center h-[20px]">
+              {getCompleteStatus(
+                prescribedDailyMileage[idx] ?? 0,
+                completedDailyMileage[idx] ?? 0,
+              ) === "completed" && <CheckCircle size={20} className="text-green-500" />}
+
+              {getCompleteStatus(
+                prescribedDailyMileage[idx] ?? 0,
+                completedDailyMileage[idx] ?? 0,
+              ) === "partial" && <CircleAlert size={20} className="text-yellow-300" />}
+            </div>
+
             <div className="h-24 w-full mt-1 flex flex-row items-end justify-center gap-1">
               <div
                 className={"w-[16px] rounded-t bg-accent"}
@@ -66,7 +103,15 @@ const TrainingWeek = ({ className, dateBase, setDateBase }: TrainingWeekProps) =
                 }}
               />
               <div
-                className={"w-[16px] rounded-t bg-accent"}
+                className={cn(
+                  "w-[16px] rounded-t bg-accent",
+                  getCompletedBarColor(
+                    getCompleteStatus(
+                      prescribedDailyMileage[idx] ?? 0,
+                      completedDailyMileage[idx] ?? 0,
+                    ),
+                  ),
+                )}
                 style={{
                   height: getBarHeightForIndex(idx, "completed"),
                 }}
