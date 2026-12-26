@@ -14,12 +14,7 @@ const CompletionIcon = ({ status, className, size = 20, ...props }: CompletionIc
       <Timer size={size} className="text-gray-500" {...props} data-testid="pending" />
     )}
     {status === "incomplete" && (
-      <CircleQuestionMark
-        size={size}
-        className="text-gray-500"
-        {...props}
-        data-testid="incomplete"
-      />
+      <CircleX size={size} className="text-red-500" {...props} data-testid="incomplete" />
     )}
     {status === "completed" && (
       <CheckCircle size={size} className="text-green-500" {...props} data-testid="completed" />
@@ -28,7 +23,12 @@ const CompletionIcon = ({ status, className, size = 20, ...props }: CompletionIc
       <CircleAlert size={size} className="text-yellow-300" {...props} data-testid="partial" />
     )}
     {status === "incorrect" && (
-      <CircleX size={size} className="text-red-500" {...props} data-testid="incorrect" />
+      <CircleQuestionMark
+        size={size}
+        className="text-orange-500"
+        {...props}
+        data-testid="incorrect"
+      />
     )}
   </div>
 );

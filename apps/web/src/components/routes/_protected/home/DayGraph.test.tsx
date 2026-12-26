@@ -118,7 +118,7 @@ describe("DayGraph completion icon", () => {
 });
 
 describe("DayGraph bar heights", () => {
-  it("renders 0 height bar when max day is 0", () => {
+  it("renders 1% height bar when max day is 0", () => {
     render(
       <DayGraph
         serializedDate={serializeDate()}
@@ -130,6 +130,6 @@ describe("DayGraph bar heights", () => {
 
     const bar = screen.getByTestId("prescribed-bar");
     expect(bar).toBeInTheDocument();
-    expect(bar).toHaveStyle({ height: "0%" });
+    expect(bar).toHaveStyle({ height: "1%" });
   });
 });

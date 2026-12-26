@@ -5,6 +5,7 @@ import { api, deserializeDate, getWeek, serializeDate } from "@praxis/api";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import WeekControls from "./WeekControls";
 import DayGraph from "./DayGraph";
+import CalendarDay from "./CalendarDay";
 
 type TrainingWeekProps = {
   className?: string;
@@ -37,9 +38,10 @@ const TrainingWeek = ({ className, dateBase, setDateBase }: TrainingWeekProps) =
         </h3>
         <WeekControls dateBase={dateBase} setDateBase={setDateBase} />
       </div>
-      <div className="grid grid-cols-7">
+      <div className="grid grid-flow-col grid-cols-7 grid-rows-[repeat(3,auto)]">
         {workouts.map((dayWorkouts, idx) => (
-          <div className="flex flex-col" key={datesForWeek[idx]}>
+          <>
+            <CalendarDay serializedDate={datesForWeek[idx]!} className="w-full" />
             <DayWithWorkout serializedDate={datesForWeek[idx]!} workouts={dayWorkouts} />
             <DayGraph
               className="mt-1"
@@ -48,7 +50,7 @@ const TrainingWeek = ({ className, dateBase, setDateBase }: TrainingWeekProps) =
               dayPrescribedMiles={prescribedDailyMileage[idx] ?? 0}
               dayCompletedMiles={completedDailyMileage[idx] ?? 0}
             />
-          </div>
+          </>
         ))}
       </div>
       <div className="bg-muted flex flex-row justify-between py-2 px-4">

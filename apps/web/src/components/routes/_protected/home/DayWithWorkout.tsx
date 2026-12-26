@@ -10,7 +10,6 @@ type DayWithWorkoutProps = {
 
 const DayWithWorkout = ({ workouts, serializedDate }: DayWithWorkoutProps) => {
   const router = useRouter();
-  const todaySerialized = serializeDate();
 
   const getDisplay = (workout: (typeof workouts)[number]) => {
     if (workout.totalDistanceMeters !== undefined)
@@ -21,16 +20,6 @@ const DayWithWorkout = ({ workouts, serializedDate }: DayWithWorkoutProps) => {
 
   return (
     <div key={serializedDate} className="flex flex-col items-center px-4">
-      <p className="text-muted-foreground font-bold">
-        {deserializeDate(serializedDate).toLocaleString("en-US", { weekday: "short" })}
-      </p>
-      <div
-        className={`flex items-center justify-center h-8 w-8 mb-2 rounded-full ${todaySerialized === serializedDate ? "bg-accent text-black" : ""}`}
-      >
-        <p className="text-center text-text font-black">
-          {deserializeDate(serializedDate).toLocaleString("en-US", { day: "numeric" })}
-        </p>
-      </div>
       {workouts.map((workout) => (
         <button
           key={workout._id}
