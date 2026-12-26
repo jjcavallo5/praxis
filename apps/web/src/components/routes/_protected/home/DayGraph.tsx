@@ -3,6 +3,7 @@ import { cn } from "cn";
 import CompletionIcon from "./CompletionIcon";
 
 type DayGraphProps = {
+  serializedDate: string;
   maxDayMileage: number;
   dayPrescribedMiles: number;
   dayCompletedMiles: number;
@@ -11,6 +12,7 @@ type DayGraphProps = {
 
 const DayGraph = ({
   className,
+  serializedDate,
   maxDayMileage,
   dayPrescribedMiles,
   dayCompletedMiles,
@@ -24,7 +26,7 @@ const DayGraph = ({
   };
 
   const getCompletedBarColor = () => {
-    const status = getCompletionStatus(dayPrescribedMiles, dayCompletedMiles);
+    const status = getCompletionStatus(dayPrescribedMiles, dayCompletedMiles, serializedDate);
     switch (status) {
       case "incomplete":
         return "bg-gray-500";
@@ -39,7 +41,9 @@ const DayGraph = ({
 
   return (
     <div className="h-36 w-full flex flex-col items-center gap-1">
-      <CompletionIcon status={getCompletionStatus(dayPrescribedMiles, dayCompletedMiles)} />
+      <CompletionIcon
+        status={getCompletionStatus(dayPrescribedMiles, dayCompletedMiles, serializedDate)}
+      />
       <div className={cn("h-24 w-full flex flex-row justify-center items-end gap-1", className)}>
         {dayPrescribedMiles > 0 && (
           <div

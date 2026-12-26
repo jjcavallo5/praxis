@@ -1,3 +1,4 @@
+import { deserializeDate, serializeDate } from "@praxis/api";
 import type { ClassValue } from "clsx";
 import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -32,7 +33,14 @@ export const getDailyMileage = <T>(
   return workoutsByDay.map((day) => day.reduce((acc, curr) => acc + (getDistance(curr) ?? 0), 0.0));
 };
 
-export const getCompletionStatus = (prescribed: number, completed: number) => {
+export const getCompletionStatus = (
+  prescribed: number,
+  completed: number,
+  serializedDate: string,
+) => {
+  if (serializeDate() === serializedDate && completed === 0) return "pending";
+  if (Date.now() < deserializeDate(serializedDate).getTime()) return "future";
+
   if (prescribed === 0 && completed === 0) return "completed";
   if (completed === 0) return "incomplete";
   if (prescribed === 0) return "incorrect";

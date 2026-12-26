@@ -43,6 +43,7 @@ const TrainingWeek = ({ className, dateBase, setDateBase }: TrainingWeekProps) =
             <DayWithWorkout serializedDate={datesForWeek[idx]!} workouts={dayWorkouts} />
             <DayGraph
               className="mt-1"
+              serializedDate={datesForWeek[idx]!}
               maxDayMileage={Math.max(...prescribedDailyMileage, ...completedDailyMileage)}
               dayPrescribedMiles={prescribedDailyMileage[idx] ?? 0}
               dayCompletedMiles={completedDailyMileage[idx] ?? 0}

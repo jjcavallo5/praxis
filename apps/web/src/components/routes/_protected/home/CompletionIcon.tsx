@@ -1,6 +1,6 @@
 import type { CompletionStatus } from "@/lib/utils";
 import { cn } from "cn";
-import { CheckCircle, CircleAlert, CircleQuestionMark, CircleX } from "lucide-react";
+import { CheckCircle, CircleAlert, CircleQuestionMark, CircleX, Timer } from "lucide-react";
 
 type CompletionIconProps = {
   status: CompletionStatus;
@@ -10,6 +10,7 @@ type CompletionIconProps = {
 
 const CompletionIcon = ({ status, className, size = 20, ...props }: CompletionIconProps) => (
   <div className={cn("flex items-center justify-center h-[20px]", className)}>
+    {status === "pending" && <Timer size={size} className="text-gray-500" {...props} />}
     {status === "incomplete" && (
       <CircleQuestionMark size={size} className="text-gray-500" {...props} />
     )}
