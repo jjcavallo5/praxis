@@ -20,6 +20,7 @@ const config = defineConfig({
   ]),
   test: {
     environment: "jsdom",
+    setupFiles: ["./vitest.setup.ts"],
     coverage: {
       include: ["src/**/*.{ts,tsx}"],
       exclude: ["src/routeTree.gen.ts"],
