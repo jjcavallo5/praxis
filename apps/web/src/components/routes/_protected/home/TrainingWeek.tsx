@@ -1,10 +1,9 @@
 import DayWithWorkout from "./DayWithWorkout";
-import { getDailyMileage, cn, metersToMiles, getCompletionStatus } from "@/lib/utils";
+import { getDailyMileage, cn, metersToMiles } from "@/lib/utils";
 import { convexQuery } from "@convex-dev/react-query";
 import { api, deserializeDate, getWeek, serializeDate } from "@praxis/api";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import WeekControls from "./WeekControls";
-import CompletionIcon from "./CompletionIcon";
 import DayGraph from "./DayGraph";
 
 type TrainingWeekProps = {
@@ -42,14 +41,6 @@ const TrainingWeek = ({ className, dateBase, setDateBase }: TrainingWeekProps) =
         {workouts.map((dayWorkouts, idx) => (
           <div className="flex flex-col" key={datesForWeek[idx]}>
             <DayWithWorkout serializedDate={datesForWeek[idx]!} workouts={dayWorkouts} />
-
-            <CompletionIcon
-              status={getCompletionStatus(
-                prescribedDailyMileage[idx] ?? 0,
-                completedDailyMileage[idx] ?? 0,
-              )}
-            />
-
             <DayGraph
               className="mt-1"
               maxDayMileage={Math.max(...prescribedDailyMileage, ...completedDailyMileage)}

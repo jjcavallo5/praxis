@@ -33,8 +33,8 @@ export const getDailyMileage = <T>(
 };
 
 export const getCompletionStatus = (prescribed: number, completed: number) => {
-  if (completed === 0) return "incomplete";
   if (prescribed === 0 && completed === 0) return "completed";
+  if (completed === 0) return "incomplete";
   if (prescribed === 0) return "incorrect";
 
   const ratio = completed / prescribed;

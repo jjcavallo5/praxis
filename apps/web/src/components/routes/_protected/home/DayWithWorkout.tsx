@@ -34,7 +34,7 @@ const DayWithWorkout = ({ workouts, serializedDate }: DayWithWorkoutProps) => {
       {workouts.map((workout) => (
         <button
           key={workout._id}
-          className="hover:bg-muted cursor-pointer rounded py-1 px-2"
+          className="hover:bg-muted cursor-pointer rounded h-10 px-2"
           onClick={() =>
             router.navigate({ to: "/workouts/$workoutId", params: { workoutId: workout._id } })
           }
@@ -43,7 +43,7 @@ const DayWithWorkout = ({ workouts, serializedDate }: DayWithWorkoutProps) => {
         </button>
       ))}
       {workouts.length === 0 && (
-        <p className="text-muted-foreground text-xs text-center">Rest Day</p>
+        <p className="text-muted-foreground text-xs text-center h-10">Rest Day</p>
       )}
     </div>
   );

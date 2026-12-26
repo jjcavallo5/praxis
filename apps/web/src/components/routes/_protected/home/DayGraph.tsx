@@ -1,5 +1,6 @@
 import { getCompletionStatus } from "@/lib/utils";
 import { cn } from "cn";
+import CompletionIcon from "./CompletionIcon";
 
 type DayGraphProps = {
   maxDayMileage: number;
@@ -37,19 +38,22 @@ const DayGraph = ({
   };
 
   return (
-    <div className={cn("h-24 w-full flex flex-row justify-center items-end gap-1", className)}>
-      {dayPrescribedMiles > 0 && (
-        <div
-          className="w-[16px] rounded-t bg-accent"
-          style={{ height: getBarHeight("prescribed") }}
-        />
-      )}
-      {dayCompletedMiles > 0 && (
-        <div
-          className={cn("w-[16px] rounded-t bg-accent", getCompletedBarColor())}
-          style={{ height: getBarHeight("completed") }}
-        />
-      )}
+    <div className="h-36 w-full flex flex-col items-center gap-1">
+      <CompletionIcon status={getCompletionStatus(dayPrescribedMiles, dayCompletedMiles)} />
+      <div className={cn("h-24 w-full flex flex-row justify-center items-end gap-1", className)}>
+        {dayPrescribedMiles > 0 && (
+          <div
+            className="w-[16px] rounded-t bg-accent"
+            style={{ height: getBarHeight("prescribed") }}
+          />
+        )}
+        {dayCompletedMiles > 0 && (
+          <div
+            className={cn("w-[16px] rounded-t bg-accent", getCompletedBarColor())}
+            style={{ height: getBarHeight("completed") }}
+          />
+        )}
+      </div>
     </div>
   );
 };
