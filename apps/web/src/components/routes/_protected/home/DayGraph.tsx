@@ -20,7 +20,6 @@ const DayGraph = ({
   const getBarHeight = (variant: "completed" | "prescribed") => {
     if (maxDayMileage === 0) return "0%";
     const todaysMileage = variant === "completed" ? dayCompletedMiles : dayPrescribedMiles;
-    if (todaysMileage === undefined) return "0%";
     const heightPercent = (todaysMileage / maxDayMileage) * 100;
     return `${heightPercent.toFixed(0)}%`;
   };
@@ -28,13 +27,11 @@ const DayGraph = ({
   const getCompletedBarColor = () => {
     const status = getCompletionStatus(dayPrescribedMiles, dayCompletedMiles, serializedDate);
     switch (status) {
-      case "incomplete":
-        return "bg-gray-500";
       case "incorrect":
         return "bg-red-500";
       case "partial":
         return "bg-yellow-300";
-      default:
+      case "completed":
         return "bg-green-500";
     }
   };
@@ -49,12 +46,14 @@ const DayGraph = ({
           <div
             className="w-[16px] rounded-t bg-accent"
             style={{ height: getBarHeight("prescribed") }}
+            data-testid="prescribed-bar"
           />
         )}
         {dayCompletedMiles > 0 && (
           <div
             className={cn("w-[16px] rounded-t bg-accent", getCompletedBarColor())}
             style={{ height: getBarHeight("completed") }}
+            data-testid="completed-bar"
           />
         )}
       </div>

@@ -116,3 +116,20 @@ describe("DayGraph completion icon", () => {
     expect(icon).toBeInTheDocument();
   });
 });
+
+describe("DayGraph bar heights", () => {
+  it("renders 0 height bar when max day is 0", () => {
+    render(
+      <DayGraph
+        serializedDate={serializeDate()}
+        maxDayMileage={0}
+        dayPrescribedMiles={10}
+        dayCompletedMiles={10}
+      />,
+    );
+
+    const bar = screen.getByTestId("prescribed-bar");
+    expect(bar).toBeInTheDocument();
+    expect(bar).toHaveStyle({ height: "0%" });
+  });
+});
