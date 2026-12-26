@@ -19,6 +19,7 @@ const config = defineConfig({
     babel({ presets: [reactCompilerPreset()] }),
   ]),
   test: {
+    globals: true,
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
     coverage: {
