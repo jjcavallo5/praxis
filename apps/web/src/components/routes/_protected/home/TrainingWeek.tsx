@@ -1,10 +1,17 @@
 import DayWithWorkout from "./DayWithWorkout";
-import { getDailyMileage, cn, metersToMiles } from "@/lib/utils";
+import {
+  getDailyMileage,
+  cn,
+  metersToMiles,
+  type CompletionStatus,
+  getCompletionStatus,
+} from "@/lib/utils";
 import { convexQuery } from "@convex-dev/react-query";
 import { api, deserializeDate, getWeek, serializeDate } from "@praxis/api";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import WeekControls from "./WeekControls";
 import { CheckCircle, CircleAlert } from "lucide-react";
+import CompletionIcon from "./CompletionIcon";
 
 type TrainingWeekProps = {
   className?: string;
@@ -29,18 +36,7 @@ const TrainingWeek = ({ className, dateBase, setDateBase }: TrainingWeekProps) =
   const completedDailyMileage = getDailyMileage(completed, (c) => c.distanceMeters);
   const completedWeekTotal = completedDailyMileage.reduce((acc, curr) => acc + curr, 0);
 
-  const getCompleteStatus = (prescribed: number, completed: number) => {
-    if (completed === 0) return "incomplete";
-    if (prescribed === 0 && completed === 0) return "completed";
-    if (prescribed === 0) return "incorrect";
-
-    const ratio = completed / prescribed;
-    if (ratio < 0.9 || ratio > 1.1) return "incorrect";
-    if (ratio < 0.95 || ratio > 1.05) return "partial";
-    return "completed";
-  };
-
-  const getCompletedBarColor = (status: ReturnType<typeof getCompleteStatus>) => {
+  const getCompletedBarColor = (status: CompletionStatus) => {
     switch (status) {
       case "incomplete":
         return "bg-gray-500";
@@ -79,21 +75,13 @@ const TrainingWeek = ({ className, dateBase, setDateBase }: TrainingWeekProps) =
               serializedDate={datesForWeek[idx]!}
               workouts={dayWorkouts}
             />
-            {dayWorkouts.length === 0 && (
-              <p className="text-muted-foreground text-xs text-center">Rest Day</p>
-            )}
 
-            <div className="flex items-center justify-center h-[20px]">
-              {getCompleteStatus(
+            <CompletionIcon
+              status={getCompletionStatus(
                 prescribedDailyMileage[idx] ?? 0,
                 completedDailyMileage[idx] ?? 0,
-              ) === "completed" && <CheckCircle size={20} className="text-green-500" />}
-
-              {getCompleteStatus(
-                prescribedDailyMileage[idx] ?? 0,
-                completedDailyMileage[idx] ?? 0,
-              ) === "partial" && <CircleAlert size={20} className="text-yellow-300" />}
-            </div>
+              )}
+            />
 
             <div className="h-24 w-full mt-1 flex flex-row items-end justify-center gap-1">
               <div
@@ -106,7 +94,7 @@ const TrainingWeek = ({ className, dateBase, setDateBase }: TrainingWeekProps) =
                 className={cn(
                   "w-[16px] rounded-t bg-accent",
                   getCompletedBarColor(
-                    getCompleteStatus(
+                    getCompletionStatus(
                       prescribedDailyMileage[idx] ?? 0,
                       completedDailyMileage[idx] ?? 0,
                     ),

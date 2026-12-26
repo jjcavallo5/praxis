@@ -1,6 +1,4 @@
 import type { ClassValue } from "clsx";
-import type { api } from "@praxis/api";
-import type { FunctionReturnType } from "convex/server";
 import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -33,3 +31,16 @@ export const getDailyMileage = <T>(
 ) => {
   return workoutsByDay.map((day) => day.reduce((acc, curr) => acc + (getDistance(curr) ?? 0), 0.0));
 };
+
+export const getCompletionStatus = (prescribed: number, completed: number) => {
+  if (completed === 0) return "incomplete";
+  if (prescribed === 0 && completed === 0) return "completed";
+  if (prescribed === 0) return "incorrect";
+
+  const ratio = completed / prescribed;
+  if (ratio < 0.9 || ratio > 1.1) return "incorrect";
+  if (ratio < 0.95 || ratio > 1.05) return "partial";
+  return "completed";
+};
+
+export type CompletionStatus = ReturnType<typeof getCompletionStatus>;

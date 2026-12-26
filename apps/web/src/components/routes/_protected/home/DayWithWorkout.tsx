@@ -42,6 +42,9 @@ const DayWithWorkout = ({ workouts, serializedDate }: DayWithWorkoutProps) => {
           <p className="text-center mb-1">{getDisplay(workout)}</p>
         </button>
       ))}
+      {workouts.length === 0 && (
+        <p className="text-muted-foreground text-xs text-center">Rest Day</p>
+      )}
     </div>
   );
 };
