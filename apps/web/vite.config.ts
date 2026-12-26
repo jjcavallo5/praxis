@@ -8,7 +8,7 @@ import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
 import { nitro } from "nitro/vite";
 
-const config = defineConfig({
+const config = defineConfig(({ mode }) => ({
   resolve: { tsconfigPaths: true },
   plugins: lazyPlugins(() => [
     devtools(),
@@ -16,7 +16,7 @@ const config = defineConfig({
     tailwindcss(),
     tanstackStart(),
     viteReact(),
-    babel({ presets: [reactCompilerPreset()] }),
+    mode !== "test" && babel({ presets: [reactCompilerPreset()] }),
   ]),
   test: {
     globals: true,
@@ -27,6 +27,6 @@ const config = defineConfig({
       exclude: ["src/routeTree.gen.ts"],
     },
   },
-});
+}));
 
 export default config;
