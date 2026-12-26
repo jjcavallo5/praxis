@@ -48,14 +48,31 @@ const TrainingWeek = ({ className, dateBase, setDateBase }: TrainingWeekProps) =
       </div>
       <div className="grid grid-cols-7">
         {workouts.map((dayWorkouts, idx) => (
-          <DayWithWorkout
-            key={datesForWeek[idx]}
-            serializedDate={datesForWeek[idx]!}
-            workouts={dayWorkouts}
-            barStyle={{
-              height: getBarHeightForIndex(idx, "prescribed"),
-            }}
-          />
+          <div className="flex flex-col">
+            <DayWithWorkout
+              key={datesForWeek[idx]}
+              serializedDate={datesForWeek[idx]!}
+              workouts={dayWorkouts}
+            />
+            {dayWorkouts.length === 0 && (
+              <p className="text-muted-foreground text-xs text-center">Rest Day</p>
+            )}
+
+            <div className="h-24 w-full mt-1 flex flex-row items-end justify-center gap-1">
+              <div
+                className={"w-[16px] rounded-t bg-accent"}
+                style={{
+                  height: getBarHeightForIndex(idx, "prescribed"),
+                }}
+              />
+              <div
+                className={"w-[16px] rounded-t bg-accent"}
+                style={{
+                  height: getBarHeightForIndex(idx, "completed"),
+                }}
+              />
+            </div>
+          </div>
         ))}
       </div>
       <div className="bg-muted flex flex-row justify-between py-2 px-4">

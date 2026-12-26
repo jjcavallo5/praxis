@@ -6,10 +6,9 @@ import { deserializeDate, serializeDate } from "@praxis/api";
 type DayWithWorkoutProps = {
   workouts: WorkoutType[];
   serializedDate: string;
-  barStyle: React.CSSProperties;
 };
 
-const DayWithWorkout = ({ workouts, serializedDate, barStyle }: DayWithWorkoutProps) => {
+const DayWithWorkout = ({ workouts, serializedDate }: DayWithWorkoutProps) => {
   const router = useRouter();
   const todaySerialized = serializeDate();
 
@@ -43,14 +42,6 @@ const DayWithWorkout = ({ workouts, serializedDate, barStyle }: DayWithWorkoutPr
           <p className="text-center mb-1">{getDisplay(workout)}</p>
         </button>
       ))}
-
-      {workouts.length === 0 && (
-        <p className="text-muted-foreground text-xs text-center">Rest Day</p>
-      )}
-
-      <div className="h-24 mt-1 w-[16px] flex flex-col items-end justify-end">
-        <div className={"w-[16px] rounded-t bg-accent"} style={barStyle} />
-      </div>
     </div>
   );
 };
