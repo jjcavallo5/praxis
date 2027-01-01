@@ -46,3 +46,37 @@ describe("athletes:register", () => {
     expect(newUID).not.toBeNull();
   });
 });
+
+describe("athletes:get", () => {
+  it("throws if connection not found", async () => {
+    vi.stubEnv("STRAVA_VERIFY_TOKEN", "verify-token");
+    const t = convexTest(schema, modules);
+
+    await expect(() =>
+      t.query(api.strava.athletes.get, {
+        stravaAthleteId: "888",
+        verifyToken: "verify-token",
+      }),
+    ).rejects.toThrow();
+  });
+
+  it("returns connection if found", async () => {
+    vi.stubEnv("STRAVA_VERIFY_TOKEN", "verify-token");
+    const t = convexTest(schema, modules);
+    const newUID = await t.run((ctx) =>
+      ctx.db.insert("stravaConnections", {
+        stravaAthleteId: "888",
+        clerkUserId: "test-user",
+      }),
+    );
+
+    const conn = await t.query(api.strava.athletes.get, {
+      stravaAthleteId: "888",
+      verifyToken: "verify-token",
+    });
+
+    expect(conn._id).toBe(newUID);
+    expect(conn.stravaAthleteId).toBe("888");
+    expect(conn.clerkUserId).toBe("test-user");
+  });
+});
