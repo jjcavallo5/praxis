@@ -3,7 +3,7 @@ import { convexTest } from "convex-test";
 import schema from "./schema";
 import { api } from "./_generated/api";
 import { modules } from "../test.setup";
-import { serializeDate, type Id } from "..";
+import { serializeDate } from "..";
 
 describe("prescribedWorkout:create", () => {
   it("creates workout by default", async () => {
@@ -36,7 +36,7 @@ describe("prescribedWorkout:get", () => {
     );
   });
 
-  it("throws if not workout doesn't exist", async () => {
+  it("throws if the workout doesn't exist", async () => {
     const t = convexTest(schema, modules);
     const withAuth = t.withIdentity({ subject: "test-user" });
     const workoutId = await t.run((ctx) =>
@@ -49,11 +49,9 @@ describe("prescribedWorkout:get", () => {
     );
     await t.run((ctx) => ctx.db.delete(workoutId));
 
-    await expect(() =>
-      withAuth.query(api.prescribedWorkout.get, {
-        workoutId: "test" as Id<"prescribedWorkout">,
-      }),
-    ).rejects.toThrow();
+    await expect(withAuth.query(api.prescribedWorkout.get, { workoutId })).rejects.toThrow(
+      `Failed to find workout with id ${workoutId}`,
+    );
   });
 
   it("throws if activity doesn't belong to athlete", async () => {
