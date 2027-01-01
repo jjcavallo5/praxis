@@ -3,6 +3,84 @@ import { convexTest } from "convex-test";
 import schema from "./schema";
 import { api } from "./_generated/api";
 import { modules } from "../test.setup";
+import { serializeDate, type Id } from "..";
+
+describe("prescribedWorkout:create", () => {
+  it("creates workout by default", async () => {
+    const t = convexTest(schema, modules);
+    const withAuth = t.withIdentity({ subject: "test-user" });
+
+    const activityId = await withAuth.mutation(api.prescribedWorkout.create, {
+      serializedDate: serializeDate(new Date(2027, 0, 0, 1)),
+    });
+    const activity = await t.run((ctx) => ctx.db.get(activityId));
+
+    expect(activity).not.toBeNull();
+  });
+});
+
+describe("prescribedWorkout:get", () => {
+  it("throws if not authorized", async () => {
+    const t = convexTest(schema, modules);
+    const workoutId = await t.run((ctx) =>
+      ctx.db.insert("prescribedWorkout", {
+        athleteId: "test",
+        serializedDate: "01/01/2027",
+        notes: "",
+        workoutBlocks: [],
+      }),
+    );
+
+    await expect(() => t.query(api.prescribedWorkout.get, { workoutId })).rejects.toThrow(
+      "Failed to authenticate",
+    );
+  });
+
+  it("throws if not workout doesn't exist", async () => {
+    const t = convexTest(schema, modules);
+    const withAuth = t.withIdentity({ subject: "test-user" });
+    const workoutId = await t.run((ctx) =>
+      ctx.db.insert("prescribedWorkout", {
+        athleteId: "test",
+        serializedDate: "01/01/2027",
+        notes: "",
+        workoutBlocks: [],
+      }),
+    );
+    await t.run((ctx) => ctx.db.delete(workoutId));
+
+    await expect(() =>
+      withAuth.query(api.prescribedWorkout.get, {
+        workoutId: "test" as Id<"prescribedWorkout">,
+      }),
+    ).rejects.toThrow();
+  });
+
+  it("throws if activity doesn't belong to athlete", async () => {
+    const t = convexTest(schema, modules);
+    const otherAuth = t.withIdentity({ subject: "fake-user" });
+    const workoutId = await otherAuth.mutation(api.prescribedWorkout.create, {
+      serializedDate: serializeDate(new Date(2027, 0, 0, 1)),
+    });
+
+    const withAuth = t.withIdentity({ subject: "test-user" });
+    await expect(() => withAuth.query(api.prescribedWorkout.get, { workoutId })).rejects.toThrow(
+      "You are not authorized to view this workout",
+    );
+  });
+
+  it("returns activity in happy path", async () => {
+    const t = convexTest(schema, modules);
+    const withAuth = t.withIdentity({ subject: "test-user" });
+    const workoutId = await withAuth.mutation(api.prescribedWorkout.create, {
+      serializedDate: serializeDate(new Date(2027, 0, 0, 1)),
+    });
+
+    const res = await withAuth.query(api.prescribedWorkout.get, { workoutId });
+
+    expect(res._id).toBe(workoutId);
+  });
+});
 
 describe("listForDate", () => {
   it("returns workouts with their blocks resolved in order", async () => {
