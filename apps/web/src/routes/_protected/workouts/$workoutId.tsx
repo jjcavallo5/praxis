@@ -5,6 +5,7 @@ import { api, deserializeDate } from "@praxis/api";
 import { metersToMiles, secondsToHMS, secondsToTime, speedToPace } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
+import WorkoutDataEntry from "@/components/routes/_protected/workoutId/WorkoutDataEntry";
 
 export const Route = createFileRoute("/_protected/workouts/$workoutId")({
   component: RouteComponent,
@@ -26,7 +27,7 @@ function RouteComponent() {
 
   return (
     <main className="flex flex-col items-center">
-      <div className="w-[1000px] max-w-full px-4 flex flex-col mt-8">
+      <div className="w-[720px] max-w-full px-4 flex flex-col mt-8">
         <span className="flex flex-row items-center mb-8">
           <Button
             variant="ghost"
@@ -46,30 +47,48 @@ function RouteComponent() {
         </span>
 
         <div className="border-border border bg-card flex flex-col p-4">
+          <h3 className="font-bold text-muted-foreground mb-2">Workout Notes</h3>
           <p className="mb-4">{workout.notes}</p>
-          <h3 className="font-bold text-muted-foreground">Planned</h3>
-          {workout.totalDistanceMeters && (
-            <h2 className="font-bold">{metersToMiles(workout.totalDistanceMeters)}mi</h2>
-          )}
-          {workout.totalTimeSeconds && (
-            <h2 className="font-bold">{secondsToHMS(workout.totalTimeSeconds)}</h2>
-          )}
-        </div>
 
-        {activity && (
-          <div className="flex flex-row w-full mt-8 self-center px-4">
-            <div className="grid grid-cols-2 gap-2">
-              <p className="text-muted-foreground ">Distance: </p>
-              <p>{metersToMiles(activity.distanceMeters)} mi</p>
-              <p className="text-muted-foreground ">Pace: </p>
-              <p>{speedToPace(activity.averageSpeedMPS)} min/mi</p>
-              <p className="text-muted-foreground">Moving Time: </p>
-              <p>{secondsToTime(activity.movingTimeS)}</p>
-              <p className="text-muted-foreground">Elapsed Time: </p>
-              <p>{secondsToTime(activity.elapsedTimeS)}</p>
-            </div>
+          <div className="flex flex-row justify-between border-b border-border pb-2">
+            <h3 className="font-bold text-muted-foreground">Planned</h3>
+            <h3 className="font-bold text-muted-foreground">Completed</h3>
           </div>
-        )}
+
+          <WorkoutDataEntry
+            label="distance"
+            unit="mi"
+            className="mt-2"
+            planned={
+              workout.totalDistanceMeters !== undefined
+                ? metersToMiles(workout.totalDistanceMeters)
+                : undefined
+            }
+            completed={
+              activity?.distanceMeters !== undefined
+                ? metersToMiles(activity.distanceMeters)
+                : undefined
+            }
+          />
+
+          <WorkoutDataEntry
+            label="pace"
+            unit="min/mi"
+            className="mt-2"
+            completed={activity ? speedToPace(activity.averageSpeedMPS) : undefined}
+          />
+
+          <WorkoutDataEntry
+            label="time"
+            className="mt-2"
+            planned={
+              workout.totalTimeSeconds !== undefined
+                ? secondsToTime(workout.totalTimeSeconds)
+                : undefined
+            }
+            completed={activity ? secondsToTime(activity.movingTimeS) : undefined}
+          />
+        </div>
       </div>
     </main>
   );
