@@ -1,5 +1,5 @@
 import type { GenericQueryCtx, GenericMutationCtx } from "convex/server";
-import type { DataModel } from "./_generated/dataModel";
+import type { DataModel, Doc } from "./_generated/dataModel";
 import { ConvexError } from "convex/values";
 
 export const getUserId = async (
@@ -21,3 +21,25 @@ export const groupByDay = <T extends { dateMs: number }>(objects: T[]) =>
   Array.from(
     Map.groupBy(objects, (item) => new Date(item.dateMs).toISOString().slice(0, 10)).values(),
   );
+
+const _differenceCalculation = (workout: Doc<"prescribedWorkout">, activity: Doc<"activities">) => {
+  if (workout.totalDistanceMeters) {
+    return (workout.totalDistanceMeters - activity.distanceMeters) / workout.totalDistanceMeters;
+  } else if (workout.totalTimeSeconds) {
+    return (workout.totalTimeSeconds - activity.movingTimeS) / workout.totalTimeSeconds;
+  } else {
+    return 1;
+  }
+};
+
+export const matchWorkoutToActivity = ({
+  workout,
+  activities,
+}: {
+  workout: Doc<"prescribedWorkout">;
+  activities: Doc<"activities">[];
+}) => {
+  return activities.sort(
+    (a, b) => _differenceCalculation(workout, a) - _differenceCalculation(workout, b),
+  )[0];
+};
