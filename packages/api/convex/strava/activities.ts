@@ -220,11 +220,15 @@ export const listForDate = query({
   handler: async (ctx, args) => {
     const userId = await getUserId(ctx);
 
-    const date = deserializeDate(args.serializedDate).getTime();
+    const date = deserializeDate(args.serializedDate);
+    const start = date.setHours(0, 0, 0, 0);
+    const end = date.setHours(23, 59, 59, 999);
 
     return ctx.db
       .query("activities")
-      .withIndex("by_athlete_and_date", (q) => q.eq("athleteId", userId).eq("startDate", date))
+      .withIndex("by_athlete_and_date", (q) => q.eq("athleteId", userId))
+      .filter((q) => q.gte(q.field("startDate"), start))
+      .filter((q) => q.lte(q.field("startDate"), end))
       .collect();
   },
 });
