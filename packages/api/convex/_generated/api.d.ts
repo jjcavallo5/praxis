@@ -11,7 +11,6 @@
 import type * as prescribedWorkout from "../prescribedWorkout.js";
 import type * as strava_activities from "../strava/activities.js";
 import type * as strava_athletes from "../strava/athletes.js";
-import type * as strava_profile from "../strava/profile.js";
 import type * as strava_utils from "../strava/utils.js";
 import type * as users from "../users.js";
 import type * as utils from "../utils.js";
@@ -26,7 +25,6 @@ declare const fullApi: ApiFromModules<{
   prescribedWorkout: typeof prescribedWorkout;
   "strava/activities": typeof strava_activities;
   "strava/athletes": typeof strava_athletes;
-  "strava/profile": typeof strava_profile;
   "strava/utils": typeof strava_utils;
   users: typeof users;
   utils: typeof utils;
