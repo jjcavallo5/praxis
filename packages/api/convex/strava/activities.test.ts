@@ -3,6 +3,7 @@ import { convexTest } from "convex-test";
 import schema from "../schema";
 import { modules } from "../../test.setup";
 import { api } from "../_generated/api";
+import { serializeDate } from "../..";
 
 const activity = {
   athleteId: "test-user",
@@ -78,5 +79,38 @@ describe("activities:deleteActivity", () => {
 
     const res = await t.run((ctx) => ctx.db.get(activityId));
     expect(res).toBeNull();
+  });
+});
+
+describe("activities:listForWeek", () => {
+  it("returns all activities for a week", async () => {
+    const date1 = Date.UTC(2027, 0, 0, 1);
+    const date2 = Date.UTC(2027, 0, 1, 1);
+    const date3 = Date.UTC(2027, 1, 1, 1);
+    const date4 = Date.UTC(2027, 0, 1, 4);
+
+    const a1 = { ...activity, startDate: date1 };
+    const a2 = { ...activity, startDate: date2 };
+    const a3 = { ...activity, startDate: date3 };
+    const a4 = { ...activity, startDate: date4 };
+
+    const t = convexTest(schema, modules);
+    await Promise.all([
+      t.run((ctx) => ctx.db.insert("activities", a1)),
+      t.run((ctx) => ctx.db.insert("activities", a2)),
+      t.run((ctx) => ctx.db.insert("activities", a3)),
+      t.run((ctx) => ctx.db.insert("activities", a4)),
+    ]);
+
+    const withAuth = t.withIdentity({ subject: "test-user" });
+    const activities = await withAuth.query(api.strava.activities.listForWeek, {
+      serializedDate: serializeDate(new Date(date1)),
+    });
+
+    console.error(activities);
+
+    expect(activities.length).toBe(2);
+    expect(activities[0]?.length).toBe(1);
+    expect(activities[1]?.length).toBe(2);
   });
 });
