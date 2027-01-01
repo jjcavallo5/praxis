@@ -1,8 +1,8 @@
 import { defineTable } from "convex/server";
 import { ConvexError, v } from "convex/values";
 import { mutation, query, type QueryCtx } from "./_generated/server";
-import { getUserId } from "./utils";
-import { getWeek } from "..";
+import { getUserId, matchWorkoutToActivity } from "./utils";
+import { api, getWeek } from "..";
 
 const effortLevel = v.union(
   v.literal("recovery"),
@@ -110,4 +110,19 @@ export const listForWeek = query({
     Promise.all(
       getWeek(args.serializedDate).map((serializedDate) => getWorkoutsForDate(ctx, serializedDate)),
     ),
+});
+
+export const findMatchingActivity = query({
+  args: { workoutId: v.id("prescribedWorkout") },
+  handler: async (ctx, args) => {
+    const workout = await ctx.db.get(args.workoutId);
+    if (!workout) throw new ConvexError({ message: `Workout with id ${args.workoutId} not found` });
+
+    const activities = await ctx.runQuery(api.strava.activities.listForDate, {
+      serializedDate: workout.serializedDate,
+    });
+
+    const matched = matchWorkoutToActivity({ workout, activities });
+    return matched ?? null;
+  },
 });
