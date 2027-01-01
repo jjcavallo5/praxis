@@ -22,6 +22,19 @@ export const secondsToHMS = (seconds: number): string => {
   return [hrs > 0 && `${hrs}hr`, mins > 0 && `${mins}min`, `${secs}s`].filter(Boolean).join(" ");
 };
 
+export const secondsToTime = (seconds: number) => {
+  const hrs = Math.floor(seconds / 3600);
+  const mins = Math.floor((seconds % 3600) / 60);
+  const secs = Math.floor(seconds % 60);
+  return [hrs > 0 && `${hrs}:`.padStart(3, "0"), `${mins}:`.padStart(3, "0"), `${secs}`]
+    .filter(Boolean)
+    .join("");
+};
+
+export const speedToPace = (speedMps: number) => {
+  return secondsToTime(Math.round(1609 / speedMps));
+};
+
 export const toTitleCase = (str: string): string => {
   return str.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase());
 };
