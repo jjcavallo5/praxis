@@ -107,10 +107,60 @@ describe("activities:listForWeek", () => {
       serializedDate: serializeDate(new Date(date1)),
     });
 
-    console.error(activities);
-
     expect(activities.length).toBe(2);
     expect(activities[0]?.length).toBe(1);
     expect(activities[1]?.length).toBe(2);
+  });
+
+  it("includes Monday through Sunday when queried on Sunday", async () => {
+    const monday = new Date(2026, 11, 28).getTime();
+    const nextMonday = new Date(2027, 0, 4).getTime();
+    const sundayEnd = nextMonday - 1;
+    const t = convexTest(schema, modules);
+    await t.run(async (ctx) => {
+      for (const startDate of [monday - 1, monday, sundayEnd, nextMonday]) {
+        await ctx.db.insert("activities", { ...activity, startDate });
+      }
+    });
+
+    const withAuth = t.withIdentity({ subject: "test-user" });
+    const activities = await withAuth.query(api.strava.activities.listForWeek, {
+      serializedDate: "01/03/2027",
+    });
+
+    expect(activities.flat().map((a) => a.startDate)).toEqual([
+      monday,
+      sundayEnd,
+    ]);
+  });
+});
+
+describe("activities:listForDate", () => {
+  it("returns all activities for a day", async () => {
+    const date1 = Date.UTC(2027, 0, 0, 1);
+    const date2 = Date.UTC(2027, 0, 1, 1);
+    const date3 = Date.UTC(2027, 1, 1, 1);
+    const date4 = Date.UTC(2027, 0, 1, 4);
+
+    const a1 = { ...activity, startDate: date1 };
+    const a2 = { ...activity, startDate: date2 };
+    const a3 = { ...activity, startDate: date3 };
+    const a4 = { ...activity, startDate: date4 };
+
+    const t = convexTest(schema, modules);
+    const [_1, a2id, _3, a4id] = await Promise.all([
+      t.run((ctx) => ctx.db.insert("activities", a1)),
+      t.run((ctx) => ctx.db.insert("activities", a2)),
+      t.run((ctx) => ctx.db.insert("activities", a3)),
+      t.run((ctx) => ctx.db.insert("activities", a4)),
+    ]);
+
+    const withAuth = t.withIdentity({ subject: "test-user" });
+    const activities = await withAuth.query(api.strava.activities.listForDate, {
+      serializedDate: serializeDate(new Date(date2)),
+    });
+
+    expect(activities.length).toBe(2);
+    expect(activities.map((a) => a._id)).toStrictEqual([a2id, a4id]);
   });
 });
