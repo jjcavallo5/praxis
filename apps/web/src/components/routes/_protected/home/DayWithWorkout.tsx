@@ -1,7 +1,6 @@
 import { metersToMiles, secondsToHMS } from "@/lib/utils";
 import { useRouter } from "@tanstack/react-router";
 import type { WorkoutType } from "@/lib/types";
-import { deserializeDate, serializeDate } from "@praxis/api";
 
 type DayWithWorkoutProps = {
   workouts: WorkoutType[];

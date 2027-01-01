@@ -26,17 +26,18 @@ export const Route = createFileRoute("/_protected/home")({
   validateSearch: homeSearchSchema,
   beforeLoad: () => authStateFn(),
   loaderDeps: ({ search }) => ({ week: search.week }),
-  loader: ({ context, deps }) => {
-    context.queryClient.query(
-      convexQuery(api.prescribedWorkout.listForWeek, {
-        serializedDate: deps.week ?? serializeDate(),
-      }),
-    );
-    context.queryClient.query(
-      convexQuery(api.strava.activities.listForWeek, {
-        serializedDate: deps.week ?? serializeDate(),
-      }),
-    );
+  loader: async ({ context, deps }) => {
+    const wktQuery = convexQuery(api.prescribedWorkout.listForWeek, {
+      serializedDate: deps.week ?? serializeDate(),
+    });
+    const actQuery = convexQuery(api.strava.activities.listForWeek, {
+      serializedDate: deps.week ?? serializeDate(),
+    });
+
+    const workouts = context.queryClient.query(wktQuery);
+    const activities = context.queryClient.query(actQuery);
+
+    return Promise.all([workouts, activities]);
   },
   component: RouteComponent,
 });

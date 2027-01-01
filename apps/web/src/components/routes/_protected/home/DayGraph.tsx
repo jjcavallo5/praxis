@@ -36,8 +36,6 @@ const DayGraph = ({
         return "bg-green-500";
       case "incomplete":
         return "bg-red-500";
-      default:
-        "bg-gray-500";
     }
   };
 
