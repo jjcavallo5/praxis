@@ -6,6 +6,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import WeekControls from "./WeekControls";
 import DayGraph from "./DayGraph";
 import CalendarDay from "./CalendarDay";
+import { Fragment } from "react/jsx-runtime";
 
 type TrainingWeekProps = {
   className?: string;
@@ -40,7 +41,7 @@ const TrainingWeek = ({ className, dateBase, setDateBase }: TrainingWeekProps) =
       </div>
       <div className="grid grid-flow-col grid-cols-7 grid-rows-[repeat(3,auto)]">
         {workouts.map((dayWorkouts, idx) => (
-          <>
+          <Fragment key={dayWorkouts.map((w) => w._id).join(":") + idx}>
             <CalendarDay serializedDate={datesForWeek[idx]!} className="w-full" />
             <DayWithWorkout serializedDate={datesForWeek[idx]!} workouts={dayWorkouts} />
             <DayGraph
@@ -50,7 +51,7 @@ const TrainingWeek = ({ className, dateBase, setDateBase }: TrainingWeekProps) =
               dayPrescribedMiles={prescribedDailyMileage[idx] ?? 0}
               dayCompletedMiles={completedDailyMileage[idx] ?? 0}
             />
-          </>
+          </Fragment>
         ))}
       </div>
       <div className="bg-muted flex flex-row justify-between py-2 px-4">
