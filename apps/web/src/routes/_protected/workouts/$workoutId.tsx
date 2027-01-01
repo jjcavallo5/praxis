@@ -2,20 +2,26 @@ import { convexQuery } from "@convex-dev/react-query";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import type { Id } from "@praxis/api/convex/_generated/dataModel";
 import { api, deserializeDate } from "@praxis/api";
-import { metersToMiles, secondsToHMS } from "@/lib/utils";
+import { metersToMiles, secondsToHMS, secondsToTime, speedToPace } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/_protected/workouts/$workoutId")({
   component: RouteComponent,
-  loader: ({ context, params: { workoutId } }) =>
-    context.queryClient.query(
+  loader: async ({ context, params: { workoutId } }) => ({
+    workout: await context.queryClient.query(
       convexQuery(api.prescribedWorkout.get, { workoutId: workoutId as Id<"prescribedWorkout"> }),
     ),
+    activity: await context.queryClient.query(
+      convexQuery(api.prescribedWorkout.findMatchingActivity, {
+        workoutId: workoutId as Id<"prescribedWorkout">,
+      }),
+    ),
+  }),
 });
 
 function RouteComponent() {
-  const workout = Route.useLoaderData();
+  const { workout, activity } = Route.useLoaderData();
   const router = useRouter();
 
   return (
@@ -49,6 +55,21 @@ function RouteComponent() {
             <h2 className="font-bold">{secondsToHMS(workout.totalTimeSeconds)}</h2>
           )}
         </div>
+
+        {activity && (
+          <div className="flex flex-row w-full mt-8 self-center px-4">
+            <div className="grid grid-cols-2 gap-2">
+              <p className="text-muted-foreground ">Distance: </p>
+              <p>{metersToMiles(activity.distanceMeters)} mi</p>
+              <p className="text-muted-foreground ">Pace: </p>
+              <p>{speedToPace(activity.averageSpeedMPS)} min/mi</p>
+              <p className="text-muted-foreground">Moving Time: </p>
+              <p>{secondsToTime(activity.movingTimeS)}</p>
+              <p className="text-muted-foreground">Elapsed Time: </p>
+              <p>{secondsToTime(activity.elapsedTimeS)}</p>
+            </div>
+          </div>
+        )}
       </div>
     </main>
   );
