@@ -214,3 +214,17 @@ export const listForWeek = query({
     return groupByDay(activities.map((a) => ({ ...a, dateMs: a.startDate })));
   },
 });
+
+export const listForDate = query({
+  args: { serializedDate: v.string() },
+  handler: async (ctx, args) => {
+    const userId = await getUserId(ctx);
+
+    const date = deserializeDate(args.serializedDate).getTime();
+
+    return ctx.db
+      .query("activities")
+      .withIndex("by_athlete_and_date", (q) => q.eq("athleteId", userId).eq("startDate", date))
+      .collect();
+  },
+});
