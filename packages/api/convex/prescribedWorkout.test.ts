@@ -3,7 +3,7 @@ import { convexTest } from "convex-test";
 import schema from "./schema";
 import { api } from "./_generated/api";
 import { modules } from "../test.setup";
-import { serializeDate, type Doc, type Id } from "..";
+import { serializeDate } from "..";
 
 describe("prescribedWorkout:create", () => {
   it("creates workout by default", async () => {
@@ -15,7 +15,22 @@ describe("prescribedWorkout:create", () => {
     });
     const activity = await t.run((ctx) => ctx.db.get(activityId));
 
-    expect(activity).not.toBeNull();
+    expect(activity).toMatchObject({ notes: "", workoutBlocks: [] });
+  });
+
+  it("stores the scheduled time, distance, duration and notes", async () => {
+    const t = convexTest(schema, modules);
+    const withAuth = t.withIdentity({ subject: "test-user" });
+    const fields = {
+      serializedDate: "01/01/2027",
+      timeOfDay: "morning" as const,
+      totalDistanceMeters: 5000,
+      totalTimeSeconds: 1500,
+      notes: "Easy run",
+    };
+
+    const workoutId = await withAuth.mutation(api.prescribedWorkout.create, fields);
+    expect(await t.run((ctx) => ctx.db.get(workoutId))).toMatchObject(fields);
   });
 });
 
@@ -202,7 +217,7 @@ describe("prescribedWorkout:findMatchingActivity", () => {
   it("matches based on distance first", async () => {
     const t = convexTest(schema, modules);
     const workoutId = await t.run((ctx) => ctx.db.insert("prescribedWorkout", wktA));
-    const [actAid, _] = await Promise.all([
+    const [actAid] = await Promise.all([
       t.run((ctx) => ctx.db.insert("activities", activityA)),
       t.run((ctx) => ctx.db.insert("activities", activityB)),
     ]);
