@@ -3,7 +3,7 @@ import { convexTest } from "convex-test";
 import schema from "./schema";
 import { api } from "./_generated/api";
 import { modules } from "../test.setup";
-import { serializeDate } from "..";
+import { serializeDate, type Doc, type Id } from "..";
 
 describe("prescribedWorkout:create", () => {
   it("creates workout by default", async () => {
@@ -137,5 +137,78 @@ describe("listForDate", () => {
     expect(
       await asAuthedUser.query(api.prescribedWorkout.listForDate, { serializedDate: "01/01/2026" }),
     ).toEqual([]);
+  });
+});
+
+describe("prescribedWorkout:listForWeek", () => {
+  it("returns a list of length 7", async () => {
+    const t = convexTest(schema, modules);
+    const withAuth = t.withIdentity({ subject: "test-user" });
+    const serializedDate = serializeDate(new Date(2027, 0, 0, 1));
+    const resp = await withAuth.query(api.prescribedWorkout.listForWeek, { serializedDate });
+    expect(resp.length).toBe(7);
+  });
+});
+
+describe("prescribedWorkout:findMatchingActivity", () => {
+  const sharedWktFields = {
+    athleteId: "test-athlete",
+    serializedDate: serializeDate(new Date(2027, 0, 0, 1)),
+    workoutBlocks: [],
+    notes: "notes",
+  };
+
+  const wktA = {
+    ...sharedWktFields,
+    totalDistanceMeters: 1600,
+  };
+
+  const sharedActivityFields = {
+    athleteId: "test-athlete",
+    stravaAthleteId: 999,
+    stravaActivityId: 999,
+    sportType: "Run" as const,
+    manual: false,
+    name: "test",
+    elapsedTimeS: 300,
+    startDate: new Date(2027, 0, 0, 1).getTime(),
+    averageSpeedMPS: 6,
+    maxSpeedMPS: 6,
+  };
+
+  const activityA = {
+    ...sharedActivityFields,
+    distanceMeters: 1609,
+    movingTimeS: 300,
+  };
+
+  const activityB = {
+    ...sharedActivityFields,
+    distanceMeters: 1600,
+    movingTimeS: 350,
+  };
+
+  it("throws if the workout doesn't exist", async () => {
+    const t = convexTest(schema, modules);
+    const workoutId = await t.run((ctx) => ctx.db.insert("prescribedWorkout", wktA));
+    await t.run((ctx) => ctx.db.delete(workoutId));
+
+    const withAuth = t.withIdentity({ subject: "test-athlete" });
+    await expect(() =>
+      withAuth.query(api.prescribedWorkout.findMatchingActivity, { workoutId }),
+    ).rejects.toThrow();
+  });
+
+  it("matches based on distance first", async () => {
+    const t = convexTest(schema, modules);
+    const workoutId = await t.run((ctx) => ctx.db.insert("prescribedWorkout", wktA));
+    const [actAid, _] = await Promise.all([
+      t.run((ctx) => ctx.db.insert("activities", activityA)),
+      t.run((ctx) => ctx.db.insert("activities", activityB)),
+    ]);
+    const withAuth = t.withIdentity({ subject: "test-athlete" });
+
+    const res = await withAuth.query(api.prescribedWorkout.findMatchingActivity, { workoutId });
+    expect(res?._id).toBe(actAid);
   });
 });

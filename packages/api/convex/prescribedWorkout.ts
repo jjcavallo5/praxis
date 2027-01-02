@@ -122,7 +122,6 @@ export const findMatchingActivity = query({
       serializedDate: workout.serializedDate,
     });
 
-    const matched = matchWorkoutToActivity({ workout, activities });
-    return matched ?? null;
+    return matchWorkoutToActivity({ workout, activities });
   },
 });
